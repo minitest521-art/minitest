@@ -1,0 +1,9 @@
+{
+  "name": "MiniTest",
+  "short_name": "MiniTest",
+  "description": "Free Bilingual Personal Practice & Live Group CBT Exam Portal (+1 / -1/3)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#312e81"
+}
