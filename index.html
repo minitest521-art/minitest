@@ -1058,7 +1058,6 @@
           <span class="brand-logo">🎓</span>
           <div class="brand-text">
             <div id="portal-brand-title" class="brand-title">MiniTest</div>
-            <div class="brand-sub" data-i18n="brand_sub">पर्सनल अभ्यास व लाइव ग्रुप टेस्ट (+1 / -1/3)</div>
           </div>
         </div>
       </div>
@@ -1111,8 +1110,7 @@
 
   <!-- CLEAN HERO BANNER -->
   <div class="hero-banner">
-    <h1 id="hero-title" data-i18n="hero_title">MiniTest</h1>
-    <p data-i18n="hero_desc">सीधे प्रश्न अपलोड करें और तुरंत टेस्ट दें — पर्सनल अभ्यास व लाइव ग्रुप टेस्ट (अधिकतम 10 प्रतिभागी), फिक्स +1 सही / -1/3 नेगेटिव मार्किंग और तुरंत हिंदी/English स्विच।</p>
+    <h1 id="hero-title" data-i18n="hero_title" style="margin-bottom:16px;">MiniTest</h1>
     <div class="hero-actions">
       <button class="btn btn-white" onclick="navigateTo('practice')" data-i18n="btn_start_practice">📝 व्यक्तिगत अभ्यास शुरू करें</button>
       <button class="btn btn-ghost-white" onclick="navigateTo('group')" data-i18n="btn_group_test">👥 लाइव ग्रुप टेस्ट</button>
@@ -1310,13 +1308,12 @@
     <div class="card-header">
       <div>
         <h2 class="card-title" data-i18n="group_hub_title">👥 लाइव ग्रुप मॉक टेस्ट (अधिकतम 10 प्रतिभागी)</h2>
-        <p class="card-subtitle" data-i18n="group_hub_sub">एक ही समय पर दोस्तों के साथ टेस्ट दें — फिक्स +1 / -1/3 मार्किंग, एंटी-चीट लॉक और रैंक लीडरबोर्ड।</p>
       </div>
     </div>
 
     <div class="tabs-bar">
-      <button id="tab-group-join" class="tab-btn active" onclick="switchGroupTab('join')" data-i18n="tab_join_room">🔑 रूम जॉइन करें (छात्र)</button>
-      <button id="tab-group-create" class="tab-btn" onclick="switchGroupTab('create')" data-i18n="tab_create_room">🛠️ नया ग्रुप रूम बनाएँ (आयोजक)</button>
+      <button id="tab-group-join" class="tab-btn active" onclick="switchGroupTab('join')" data-i18n="tab_join_room">🔑 रूम जॉइन करें</button>
+      <button id="tab-group-create" class="tab-btn" onclick="switchGroupTab('create')" data-i18n="tab_create_room">🛠️ नया ग्रुप रूम बनाएँ</button>
     </div>
 
     <!-- TAB 1: JOIN GROUP TEST -->
@@ -1328,7 +1325,7 @@
             <input id="join-room-code" class="form-control" type="text" maxlength="10" placeholder="जैसे: A7K9P2" style="text-transform:uppercase;letter-spacing:3px;font-weight:800;font-size:17px;">
           </div>
           <div class="form-group">
-            <label class="form-label" for="join-display-name" data-i18n="lbl_participant_name">आपका नाम (लीडरबोर्ड पर दिखेगा)</label>
+            <label class="form-label" for="join-display-name" data-i18n="lbl_participant_name">आपका नाम</label>
             <input id="join-display-name" class="form-control" type="text" maxlength="45" placeholder="जैसे: प्रिया शर्मा">
           </div>
           <button class="btn btn-primary btn-block" onclick="handleJoinGroupRoom()" data-i18n="btn_join_room">🚀 ग्रुप रूम में जुड़ें</button>
@@ -1606,7 +1603,7 @@
           <span class="gp-marks-pill"><span class="gp-marks-pos">+1/</span><span class="gp-marks-neg">-0.33</span></span>
         </div>
         <div class="gp-qmeta-right">
-          <button type="button" class="gp-lang-chip" onclick="toggleLanguage()" title="Switch Hindi / English">
+          <button type="button" class="gp-lang-chip" onclick="toggleQuizQuestionLanguage()" title="Switch Question Language (Hindi / English)">
             <span id="quiz-lang-short">हि</span> ▾
           </button>
           <button id="btn-quiz-bookmark" type="button" class="gp-mini-icon" onclick="toggleCurrentQuestionBookmark()" title="Mark for Review">🔖</button>
@@ -1634,13 +1631,13 @@
     <span></span><span></span><span></span>
   </button>
 
-  <!-- STICKY BOTTOM 4-BUTTON CBT BAR (Exact Gagan Pratap layout) -->
+  <!-- STICKY BOTTOM 4-BUTTON CBT BAR (Always English as requested) -->
   <div class="gp-bottom-bar no-print">
     <div class="gp-bottom-bar-inner">
-      <button id="btn-q-prev" type="button" class="gp-act-btn gp-btn-prev" onclick="quizPrevQuestion()" data-i18n="gp_prev">पिछला प्रश्न</button>
-      <button type="button" class="gp-act-btn gp-btn-mark" onclick="quizMarkReviewAndNext()" data-i18n="gp_mark">समीक्षा हेतु चिह्नित</button>
-      <button type="button" class="gp-act-btn gp-btn-clear" onclick="quizClearResponse()" data-i18n="gp_clear">उत्तर हटाएँ</button>
-      <button id="btn-q-save-next" type="button" class="gp-act-btn gp-btn-save" onclick="quizSaveAndNext()" data-i18n="gp_save_next">सहेजें व अगला</button>
+      <button id="btn-q-prev" type="button" class="gp-act-btn gp-btn-prev" onclick="quizPrevQuestion()">Previous Question</button>
+      <button type="button" class="gp-act-btn gp-btn-mark" onclick="quizMarkReviewAndNext()">Mark &amp; Save For Review</button>
+      <button type="button" class="gp-act-btn gp-btn-clear" onclick="quizClearResponse()">Clear Response</button>
+      <button id="btn-q-save-next" type="button" class="gp-act-btn gp-btn-save" onclick="quizSaveAndNext()">Save &amp; Next</button>
     </div>
   </div>
 </section>
@@ -1706,7 +1703,7 @@
     <p style="font-size:13.5px;color:var(--text-muted);margin-top:0;" data-i18n="submit_modal_desc">सबमिट करने के बाद आप उत्तर नहीं बदल पाएँगे। नीचे आपकी वर्तमान स्थिति देखें:</p>
     <div id="submit-modal-summary" class="score-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px;"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
-      <button class="btn btn-outline" onclick="closeSubmitConfirmModal()" data-i18n="btn_cancel">रद्द करें</button>
+      <button class="btn btn-outline" onclick="exitLiveQuizToHome()" data-i18n="btn_abort_back">← रद्द करें (Back)</button>
       <button id="btn-confirm-final-submit" class="btn btn-danger" onclick="executeQuizSubmit(false)" data-i18n="btn_confirm_submit">हाँ, अभी सबमिट करें</button>
     </div>
   </div>
@@ -1955,10 +1952,10 @@
       btn_clear_all_qs: '🗑️ सभी प्रश्न साफ़ करें',
       group_hub_title: '👥 लाइव ग्रुप मॉक टेस्ट (अधिकतम 10 प्रतिभागी)',
       group_hub_sub: 'एक ही समय पर दोस्तों के साथ टेस्ट दें — फिक्स +1 / -1/3 मार्किंग, एंटी-चीट लॉक और रैंक लीडरबोर्ड।',
-      tab_join_room: '🔑 रूम जॉइन करें (छात्र)',
-      tab_create_room: '🛠️ नया ग्रुप रूम बनाएँ (आयोजक)',
+      tab_join_room: '🔑 रूम जॉइन करें',
+      tab_create_room: '🛠️ नया ग्रुप रूम बनाएँ',
       lbl_room_code: '6-अक्षर का Room Code',
-      lbl_participant_name: 'आपका नाम (लीडरबोर्ड पर दिखेगा)',
+      lbl_participant_name: 'आपका नाम',
       btn_join_room: '🚀 ग्रुप रूम में जुड़ें',
       group_rules_title: '📌 ग्रुप टेस्ट के नियम',
       rule_max10: 'एक रूम में अधिकतम 10 प्रतिभागी ही जुड़ सकते हैं (आयोजक अलग होते हैं)।',
@@ -2018,6 +2015,7 @@
       submit_modal_title: '✅ क्या आप टेस्ट सबमिट करना चाहते हैं?',
       submit_modal_desc: 'सबमिट करने के बाद आप उत्तर नहीं बदल पाएँगे। नीचे आपकी वर्तमान स्थिति देखें:',
       btn_cancel: 'रद्द करें',
+      btn_abort_back: '← रद्द करें (Back)',
       btn_confirm_submit: 'हाँ, अभी सबमिट करें',
       report_modal_title: '🚩 प्रश्न में त्रुटि रिपोर्ट करें',
       lbl_issue_type: 'समस्या का प्रकार (Issue Type)',
@@ -2105,10 +2103,10 @@
       btn_clear_all_qs: '🗑️ Clear All Questions',
       group_hub_title: '👥 Live Group Mock Test (Max 10 Participants)',
       group_hub_sub: 'Compete live with friends — fixed +1 / -1/3 marking, anti-cheat lock, and ranked leaderboard.',
-      tab_join_room: '🔑 Join Room (Student)',
-      tab_create_room: '🛠️ Create Group Room (Organizer)',
+      tab_join_room: '🔑 Join Room',
+      tab_create_room: '🛠️ Create Group Room',
       lbl_room_code: '6-Character Room Code',
-      lbl_participant_name: 'Your Display Name (shown on Leaderboard)',
+      lbl_participant_name: 'Your Display Name',
       btn_join_room: '🚀 Join Group Room',
       group_rules_title: '📌 Group Test Rules',
       rule_max10: 'Strictly maximum 10 participants per room (Organizer is separate).',
@@ -2168,6 +2166,7 @@
       submit_modal_title: '✅ Submit Your Test?',
       submit_modal_desc: 'You cannot change answers after submitting. Review your summary below:',
       btn_cancel: 'Cancel',
+      btn_abort_back: '← Cancel & Go Back',
       btn_confirm_submit: 'Yes, Submit Now',
       report_modal_title: '🚩 Report Question Error',
       lbl_issue_type: 'Issue Type',
@@ -2437,6 +2436,30 @@
     STATE.lang = STATE.lang === 'hi' ? 'en' : 'hi';
     safeStorageSet(STORAGE_KEYS.LANG, STATE.lang);
     applyLanguageToDOM();
+  };
+
+  // Live Quiz language switch: ONLY switches Question & Options text (keeps bottom buttons English)
+  window.toggleQuizQuestionLanguage = function() {
+    STATE.lang = STATE.lang === 'hi' ? 'en' : 'hi';
+    safeStorageSet(STORAGE_KEYS.LANG, STATE.lang);
+    if (STATE.quiz.active) {
+      renderCurrentQuizQuestion();
+    }
+  };
+
+  // Intentionally exit / cancel an active quiz and go back to Home
+  window.exitLiveQuizToHome = function() {
+    closeSubmitConfirmModal();
+    closeMobilePaletteModal();
+    $('quiz-pause-modal').classList.add('hidden');
+    $('offline-submit-modal').classList.add('hidden');
+    stopQuizTimers();
+    STATE.quiz.active = false;
+    STATE.quiz.submitting = false;
+    STATE.quiz.pendingOfflineSubmit = false;
+    clearActiveQuizSnapshot();
+    setFocusMode(false);
+    navigateTo('home', { fromBack: true });
   };
 
   /* =====================================================================
@@ -4415,7 +4438,7 @@
   window.addEventListener('popstate', function() {
     if (STATE.quiz.active) {
       pushBrowserHistoryGuard('quiz');
-      showToast(STATE.lang === 'hi' ? '⚠️ लाइव टेस्ट चल रहा है — बाहर जाने से पहले सबमिट करें।' : '⚠️ Live test in progress — submit before leaving.', 'warning');
+      openSubmitConfirmModal();
       return;
     }
     if (STATE.navHistory.length > 0) {
