@@ -732,6 +732,10 @@
   [data-theme="dark"] .gp-btn-save { background: #4f46e5; }
 
   @keyframes pulseDanger { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @keyframes swipeNextIn { from { opacity: 0.45; transform: translateX(26px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes swipePrevIn { from { opacity: 0.45; transform: translateX(-26px); } to { opacity: 1; transform: translateX(0); } }
+  .swipe-anim-next { animation: swipeNextIn 0.2s ease-out; }
+  .swipe-anim-prev { animation: swipePrevIn 0.2s ease-out; }
 
   /* 5-COLOR CBT QUESTION PALETTE */
   .palette-panel {
@@ -1066,8 +1070,8 @@
         <button class="nav-btn active" data-nav="home" onclick="navigateTo('home')" data-i18n="nav_home">होम</button>
         <button class="nav-btn" data-nav="practice" onclick="navigateTo('practice')" data-i18n="nav_practice">अभ्यास</button>
         <button class="nav-btn" data-nav="group" onclick="navigateTo('group')" data-i18n="nav_group">ग्रुप टेस्ट</button>
-        <button class="nav-btn" data-nav="leaderboard" onclick="navigateTo('leaderboard')" data-i18n="nav_leaderboard">लीडरबोर्ड</button>
         <button class="nav-btn" data-nav="admin" onclick="navigateTo('admin')" data-i18n="nav_admin">➕ प्रश्न जोड़ें</button>
+        <button class="nav-btn" data-nav="leaderboard" onclick="navigateTo('leaderboard')" data-i18n="nav_leaderboard">लीडरबोर्ड</button>
       </nav>
 
       <div class="nav-controls">
@@ -1108,40 +1112,11 @@
     </div>
   </div>
 
-  <!-- CLEAN HERO BANNER -->
-  <div class="hero-banner">
-    <h1 id="hero-title" data-i18n="hero_title" style="margin-bottom:16px;">MiniTest</h1>
-    <div class="hero-actions">
-      <button class="btn btn-white" onclick="navigateTo('practice')" data-i18n="btn_start_practice">📝 व्यक्तिगत अभ्यास शुरू करें</button>
-      <button class="btn btn-ghost-white" onclick="navigateTo('group')" data-i18n="btn_group_test">👥 लाइव ग्रुप टेस्ट</button>
-      <button class="btn btn-ghost-white" onclick="navigateTo('admin')" data-i18n="btn_upload_questions">➕ प्रश्न अपलोड करें (Admin)</button>
-    </div>
-    <div class="hero-stats">
-      <div class="hero-stat">
-        <div id="stat-total-questions" class="hero-stat-val">0</div>
-        <div class="hero-stat-lbl" data-i18n="stat_questions">कुल प्रश्न</div>
-      </div>
-      <div class="hero-stat">
-        <div id="stat-total-subjects" class="hero-stat-val">0</div>
-        <div class="hero-stat-lbl" data-i18n="stat_subjects">कुल विषय</div>
-      </div>
-      <div class="hero-stat">
-        <div id="stat-total-chapters" class="hero-stat-val">0</div>
-        <div class="hero-stat-lbl" data-i18n="stat_chapters">कुल अध्याय (Topics)</div>
-      </div>
-      <div class="hero-stat">
-        <div id="stat-max-group" class="hero-stat-val">10</div>
-        <div class="hero-stat-lbl" data-i18n="stat_max_group">अधिकतम ग्रुप प्रतिभागी</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- DIRECT CHAPTERS & TOPICS DASHBOARD (Auto-populated whenever you upload questions!) -->
+  <!-- DIRECT AVAILABLE SUBJECTS DASHBOARD -->
   <div class="card">
     <div class="card-header">
       <div>
-        <h2 class="card-title" data-i18n="home_chapters_heading">📚 उपलब्ध विषय एवं अध्याय (Subjects &amp; Chapters)</h2>
-        <p class="card-subtitle" data-i18n="home_chapters_sub">आप जो भी नया विषय या अध्याय "➕ प्रश्न जोड़ें" से अपलोड करेंगे, वह अपने-आप यहाँ दिखने लगेगा।</p>
+        <h2 class="card-title" data-i18n="home_subjects_heading">📚 उपलब्ध विषय (Available Subjects)</h2>
       </div>
       <span class="badge badge-success" data-i18n="marking_fixed_badge">✅ +1 सही | ❌ -0.33 (1/3) गलत</span>
     </div>
@@ -1149,48 +1124,29 @@
     <!-- Subject Filter Pills -->
     <div id="home-subject-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;"></div>
 
-    <!-- Auto-Updated Chapters Grid -->
+    <!-- Auto-Updated Subjects Grid -->
     <div id="home-chapters-container" class="grid-cards"></div>
   </div>
 </section>
 
-    <!-- ===================== VIEW: CLEAN PERSONAL PRACTICE ===================== -->
+    <!-- ===================== VIEW: PRACTICE LIVE TESTS & HISTORY ANALYSIS ===================== -->
 <section id="view-practice" class="view-section container hidden">
   <div class="card">
     <div class="card-header">
       <div>
-        <h2 class="card-title" data-i18n="practice_title">📝 व्यक्तिगत अभ्यास टेस्ट (Personal Practice)</h2>
-        <p class="card-subtitle" data-i18n="practice_sub">अपना टेस्ट और भाषा (हिंदी / English) चुनें — बिना कोई विवरण भरे तुरंत शुरू करें।</p>
+        <h2 class="card-title" data-i18n="practice_live_title">📝 उपलब्ध लाइव अभ्यास टेस्ट (Live Practice Tests)</h2>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <span class="badge badge-neutral" data-i18n="marking_fixed_badge">✅ +1 सही | ❌ -0.33 (1/3) गलत</span>
-        <span id="practice-available-badge" class="badge badge-primary">--</span>
-      </div>
+      <span class="badge badge-success" data-i18n="marking_fixed_badge">✅ +1 सही | ❌ -0.33 (1/3) गलत</span>
     </div>
-
-    <div class="form-grid">
-      <div class="form-group">
-        <label class="form-label" for="prac-subject" data-i18n="lbl_subject">विषय / Book Name</label>
-        <select id="prac-subject" class="form-control" onchange="onPracticeFilterChange(true)"></select>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="prac-topic" data-i18n="lbl_topic">अध्याय (Topic - वैकल्पिक)</label>
-        <select id="prac-topic" class="form-control" onchange="onPracticeFilterChange(false)"></select>
-      </div>
-    </div>
-
-    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="startPersonalFromPracticeTab('hi')" data-i18n="btn_start_hi">🇮🇳 हिंदी में टेस्ट शुरू करें</button>
-      <button class="btn btn-outline" onclick="startPersonalFromPracticeTab('en')" data-i18n="btn_start_en">🇬🇧 Start Test in English</button>
-    </div>
+    <div id="practice-live-tests-grid" class="grid-cards"></div>
   </div>
 
-  <!-- LOCAL PRACTICE HISTORY -->
+  <!-- LOCAL PRACTICE HISTORY WITH ANALYSIS & RE-ATTEMPT -->
   <div class="card">
     <div class="card-header">
       <div>
-        <h3 class="card-title" data-i18n="history_title">📜 मेरा स्थानीय अभ्यास इतिहास (Local History)</h3>
-        <p class="card-subtitle" data-i18n="history_sub">आपके इस ब्राउज़र में सहेजे गए पिछले व्यक्तिगत अभ्यास स्कोर।</p>
+        <h3 class="card-title" data-i18n="history_title">📜 मेरा अभ्यास इतिहास व विश्लेषण (Test History &amp; Analysis)</h3>
+        <p class="card-subtitle" data-i18n="history_sub">पिछले टेस्ट का सही/गलत विश्लेषण देखें या फिर से री-अटेम्प्ट करें।</p>
       </div>
       <button class="btn btn-outline btn-sm" onclick="clearPracticeHistory()" data-i18n="btn_clear_history">🗑️ इतिहास साफ़ करें</button>
     </div>
@@ -1593,8 +1549,8 @@
   </div>
 
   <div class="quiz-layout">
-    <!-- LEFT: QUESTION & OPTIONS -->
-    <div class="question-card">
+    <!-- LEFT: QUESTION & OPTIONS (Touch Swipe Left/Right Enabled) -->
+    <div id="quiz-question-card" class="question-card">
       <!-- COMPACT SINGLE-LINE META BAR: No. 1 | ⏱️ 00:11 | +1/-0.33  ...  हि▾ | 🔖 | ! -->
       <div class="gp-qmeta-row">
         <div class="gp-qmeta-left">
@@ -1615,13 +1571,13 @@
       <div id="quiz-options-container" class="options-list"></div>
     </div>
 
-    <!-- RIGHT: DESKTOP 5-COLOR QUESTION PALETTE (>= 960px) -->
+    <!-- RIGHT: DESKTOP 5-COLOR QUESTION PALETTE (Permanent English) -->
     <aside id="desktop-palette-panel" class="palette-panel no-print">
-      <div style="font-weight:800;font-size:15px;margin-bottom:10px;" data-i18n="palette_heading">📋 प्रश्न पैलेट (Palette)</div>
+      <div style="font-weight:800;font-size:15px;margin-bottom:10px;">📋 Question Palette</div>
       <div id="desktop-palette-counters" class="palette-counters"></div>
       <div id="desktop-palette-grid" class="palette-grid"></div>
       <div style="margin-top:14px;">
-        <button class="btn btn-danger btn-block" onclick="openSubmitConfirmModal()" data-i18n="btn_submit_test">✅ टेस्ट फाइनल सबमिट करें</button>
+        <button class="btn btn-danger btn-block" onclick="openSubmitConfirmModal()">✅ Final Submit Test</button>
       </div>
     </aside>
   </div>
@@ -1678,17 +1634,17 @@
   </div>
 </div>
 
-<!-- ===================== MOBILE PALETTE POPUP DRAWER ===================== -->
+<!-- ===================== MOBILE PALETTE POPUP DRAWER (Permanent English) ===================== -->
 <div id="mobile-palette-modal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) closeMobilePaletteModal()">
   <div class="modal-box">
     <div class="modal-header">
-      <h3 style="margin:0;font-size:16px;" data-i18n="palette_heading">📋 प्रश्न पैलेट (Palette)</h3>
+      <h3 style="margin:0;font-size:16px;">📋 Question Palette</h3>
       <button class="modal-close" onclick="closeMobilePaletteModal()">✕</button>
     </div>
     <div id="mobile-palette-counters" class="palette-counters"></div>
     <div id="mobile-palette-grid" class="palette-grid" style="max-height:46vh;"></div>
     <div style="margin-top:16px;display:flex;gap:8px;">
-      <button class="btn btn-danger btn-block" onclick="closeMobilePaletteModal(); openSubmitConfirmModal();" data-i18n="btn_submit_test">✅ टेस्ट फाइनल सबमिट करें</button>
+      <button class="btn btn-danger btn-block" onclick="closeMobilePaletteModal(); openSubmitConfirmModal();">✅ Final Submit Test</button>
     </div>
   </div>
 </div>
@@ -1908,9 +1864,9 @@
       stat_subjects: 'कुल विषय',
       stat_chapters: 'कुल अध्याय (Topics)',
       stat_max_group: 'अधिकतम ग्रुप प्रतिभागी',
-      home_chapters_heading: '📚 उपलब्ध विषय एवं अध्याय (Subjects & Chapters)',
-      home_chapters_sub: 'आप जो भी नया विषय या अध्याय "➕ प्रश्न जोड़ें" से अपलोड करेंगे, वह अपने-आप यहाँ दिखने लगेगा।',
+      home_subjects_heading: '📚 उपलब्ध विषय (Available Subjects)',
       marking_fixed_badge: '✅ +1 सही | ❌ -0.33 (1/3) गलत',
+      practice_live_title: '📝 उपलब्ध लाइव अभ्यास टेस्ट (Live Practice Tests)',
       practice_title: '📝 व्यक्तिगत अभ्यास टेस्ट (Personal Practice)',
       practice_sub: 'अपना टेस्ट और भाषा (हिंदी / English) चुनें — बिना कोई विवरण भरे तुरंत शुरू करें।',
       btn_start_hi: '🇮🇳 हिंदी में टेस्ट शुरू करें',
@@ -1930,8 +1886,8 @@
       lbl_qcount: 'प्रश्नों की संख्या',
       lbl_duration: 'समय (मिनट)',
       btn_proceed_instructions: '🚀 आगे बढ़ें (निर्देश देखें) →',
-      history_title: '📜 मेरा स्थानीय अभ्यास इतिहास (Local History)',
-      history_sub: 'आपके इस ब्राउज़र में सहेजे गए पिछले व्यक्तिगत अभ्यास स्कोर।',
+      history_title: '📜 मेरा अभ्यास इतिहास व विश्लेषण (Test History & Analysis)',
+      history_sub: 'पिछले टेस्ट का सही/गलत विश्लेषण देखें या फिर से री-अटेम्प्ट करें।',
       btn_clear_history: '🗑️ इतिहास साफ़ करें',
       admin_title: '➕ प्रश्न जोड़ें (AI Bulk Uploader — PIN सुरक्षित)',
       admin_sub: 'AI (Gemini/ChatGPT) से PDF के प्रश्न बनवाकर सीधे यहाँ Paste करें — विषय और अध्याय अपने-आप पोर्टल में जुड़ जाएँगे!',
@@ -2059,9 +2015,9 @@
       stat_subjects: 'Subjects',
       stat_chapters: 'Chapters (Topics)',
       stat_max_group: 'Max Group Size',
-      home_chapters_heading: '📚 Available Subjects & Chapters',
-      home_chapters_sub: 'Any new Subject or Chapter you upload from "➕ Add Questions" appears here automatically.',
+      home_subjects_heading: '📚 Available Subjects',
       marking_fixed_badge: '✅ +1 Correct | ❌ -0.33 (1/3) Wrong',
+      practice_live_title: '📝 Available Live Practice Tests',
       practice_title: '📝 Personal Practice Test',
       practice_sub: 'Pick a test and language (Hindi / English) — start immediately with zero forms.',
       btn_start_hi: '🇮🇳 Start Test in Hindi',
@@ -2081,8 +2037,8 @@
       lbl_qcount: 'Number of Questions',
       lbl_duration: 'Duration (Minutes)',
       btn_proceed_instructions: '🚀 Proceed to Instructions →',
-      history_title: '📜 My Local Practice History',
-      history_sub: 'Recent personal practice scores saved in your browser.',
+      history_title: '📜 My Test History & Analysis',
+      history_sub: 'View full correct/wrong analysis of past tests or re-attempt anytime.',
       btn_clear_history: '🗑️ Clear History',
       admin_title: '➕ Add Questions (AI Bulk Uploader — PIN Protected)',
       admin_sub: 'Paste AI-generated questions from your PDF right here — Subjects and Chapters are added automatically!',
@@ -2420,7 +2376,7 @@
     }
 
     if (STATE.currentView === 'home') renderHomeView();
-    else if (STATE.currentView === 'practice') renderPracticeHistory();
+    else if (STATE.currentView === 'practice') { renderPracticeLiveTests(); renderPracticeHistory(); }
     else if (STATE.currentView === 'admin') renderAdminChaptersList();
     else if (STATE.currentView === 'quiz' && STATE.quiz.active) {
       renderCurrentQuizQuestion();
@@ -2556,8 +2512,8 @@
       renderHomeView();
       checkSavedGroupSessionBanner();
     } else if (viewName === 'practice') {
+      renderPracticeLiveTests();
       renderPracticeHistory();
-      onPracticeFilterChange(false);
     } else if (viewName === 'group') {
       onGroupFilterChange(false);
     } else if (viewName === 'admin') {
@@ -2723,14 +2679,8 @@
 
   function renderHomeView() {
     const pd = STATE.portalData;
-    const subjects = pd.subjects || [];
-    const chapters = pd.chapters || [];
+    const subjects = (pd.subjects || []).filter(function(s) { return s.questionCount > 0; });
     const isHi = (STATE.lang === 'hi');
-
-    $('stat-total-questions').textContent = pd.totalPublishedQuestions || 0;
-    $('stat-total-subjects').textContent = subjects.filter(function(s) { return s.questionCount > 0; }).length || subjects.length;
-    $('stat-total-chapters').textContent = chapters.length;
-    $('stat-max-group').textContent = (pd.config && pd.config.maxGroupParticipants) || 10;
 
     // Render Subject Filter Pills
     const pillsBox = $('home-subject-pills');
@@ -2739,7 +2689,6 @@
         (isHi ? 'सभी विषय' : 'All Subjects') + ' (' + (pd.totalPublishedQuestions || 0) + ')</button>';
 
       subjects.forEach(function(sub) {
-        if (sub.questionCount <= 0) return;
         const label = isHi ? sub.nameHi : sub.nameEn;
         const active = (STATE.homeSubjectFilter === sub.key);
         pillsHtml += '<button type="button" class="btn btn-sm ' + (active ? 'btn-primary' : 'btn-outline') + '" onclick="filterHomeBySubject(\'' + escJsArg(sub.key) + '\')">' +
@@ -2748,34 +2697,60 @@
       pillsBox.innerHTML = pillsHtml;
     }
 
-    // Render Auto-Populated Chapters Grid
+    // Render Available Subjects Grid (Clean Subject Cards)
     const container = $('home-chapters-container');
     if (!container) return;
 
-    const filtered = chapters.filter(function(ch) {
-      return STATE.homeSubjectFilter === 'ALL' || ch.subject === STATE.homeSubjectFilter;
+    const filtered = subjects.filter(function(sub) {
+      return STATE.homeSubjectFilter === 'ALL' || sub.key === STATE.homeSubjectFilter;
     });
 
     if (filtered.length === 0) {
       container.innerHTML =
         '<div class="card" style="grid-column:1/-1;background:var(--bg-soft);text-align:center;margin:0;padding:28px 18px;">' +
         '<div style="font-size:32px;margin-bottom:8px;">📭</div>' +
-        '<h3 style="margin:0 0 6px;">' + (isHi ? 'अभी कोई प्रश्न अपलोड नहीं किया गया है' : 'No questions uploaded yet') + '</h3>' +
-        '<p class="card-subtitle" style="margin-bottom:14px;">' + (isHi ? 'नीचे दिए गए बटन से AI द्वारा बने प्रश्न पेस्ट करें — आपके विषय और अध्याय तुरंत यहाँ दिखने लगेंगे!' : 'Upload AI-generated questions below — your subjects and chapters will appear here automatically!') + '</p>' +
-        '<button class="btn btn-primary" onclick="navigateTo(\'admin\')">➕ ' + (isHi ? 'पहला अध्याय व प्रश्न अपलोड करें' : 'Upload First Chapter & Questions') + '</button></div>';
+        '<h3 style="margin:0 0 6px;">' + (isHi ? 'अभी कोई विषय/प्रश्न अपलोड नहीं किया गया है' : 'No subjects uploaded yet') + '</h3>' +
+        '<button class="btn btn-primary" style="margin-top:10px;" onclick="navigateTo(\'admin\')">➕ ' + (isHi ? 'पहला टेस्ट अपलोड करें' : 'Upload First Test') + '</button></div>';
       return;
     }
 
-    container.innerHTML = filtered.map(function(ch) {
+    container.innerHTML = filtered.map(function(sub) {
+      const label = isHi ? sub.nameHi : sub.nameEn;
+      const qTxt = isHi ? (sub.questionCount + ' प्रश्न') : (sub.questionCount + ' Questions');
+      return '<div class="select-card" style="cursor:default;">' +
+        '<div><div class="select-card-title">' + escHtml(label) + '</div>' +
+        '<div class="select-card-meta" style="margin-top:4px;">' + escHtml(qTxt) + ' • +1 / -0.33</div></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
+        '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openPracticeWithFilter(\'' + escJsArg(sub.key) + '\',\'ALL\')">📝 ' + (isHi ? 'अभ्यास' : 'Practice') + '</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openGroupCreateWithFilter(\'' + escJsArg(sub.key) + '\',\'ALL\')">👥 ' + (isHi ? 'ग्रुप' : 'Group') + '</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function renderPracticeLiveTests() {
+    const container = $('practice-live-tests-grid');
+    if (!container) return;
+    const chapters = STATE.portalData.chapters || [];
+    const isHi = (STATE.lang === 'hi');
+
+    if (chapters.length === 0) {
+      container.innerHTML =
+        '<div class="card-subtitle" style="grid-column:1/-1;">' +
+        (isHi ? 'अभी कोई लाइव टेस्ट उपलब्ध नहीं है। "➕ प्रश्न जोड़ें" से प्रश्न अपलोड करें।' : 'No live tests available yet. Upload questions from "➕ Add Questions".') +
+        '</div>';
+      return;
+    }
+
+    container.innerHTML = chapters.map(function(ch) {
+      const hasTopic = Boolean(ch.topic && ch.topic.toLowerCase() !== 'general');
+      const title = hasTopic ? (ch.subject + ' — ' + ch.topic) : ch.subject;
       const qTxt = isHi ? (ch.questionCount + ' प्रश्न') : (ch.questionCount + ' Questions');
       return '<div class="select-card" style="cursor:default;">' +
         '<div><span class="badge badge-primary">' + escHtml(ch.subject) + '</span>' +
-        '<div class="select-card-title" style="margin-top:8px;">' + escHtml(ch.topic) + '</div>' +
-        '<div class="select-card-meta" style="margin-top:4px;">' + escHtml(qTxt) + ' • +1 / -0.33</div></div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">' +
-        '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openPracticeWithFilter(\'' + escJsArg(ch.subject) + '\',\'' + escJsArg(ch.topic) + '\')">📝 ' + (isHi ? 'अभ्यास' : 'Practice') + '</button>' +
-        '<button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openGroupCreateWithFilter(\'' + escJsArg(ch.subject) + '\',\'' + escJsArg(ch.topic) + '\')">👥 ' + (isHi ? 'ग्रुप' : 'Group') + '</button>' +
-        '</div></div>';
+        '<div class="select-card-title" style="margin-top:8px;">' + escHtml(title) + '</div>' +
+        '<div class="select-card-meta" style="margin-top:4px;">' + escHtml(qTxt) + ' • ' + Math.max(5, ch.questionCount) + ' min • +1 / -0.33</div></div>' +
+        '<button type="button" class="btn btn-primary btn-sm btn-block" style="margin-top:8px;" onclick="openPracticeWithFilter(\'' + escJsArg(ch.subject) + '\',\'' + escJsArg(ch.topic) + '\')">📝 ' + (isHi ? 'टेस्ट शुरू करें' : 'Start Live Test') + '</button>' +
+        '</div>';
     }).join('');
   }
 
@@ -2794,16 +2769,12 @@
       adminSubOptions += '<option value="' + escHtml(s.key) + '">' + escHtml(s.key) + (s.nameHi && s.nameHi !== s.key ? (' — ' + escHtml(s.nameHi)) : '') + '</option>';
     });
 
-    const prevPracSub = $('prac-subject').value || 'ALL';
     const prevOrgSub = $('org-subject').value || 'ALL';
     const prevAdminSub = $('admin-subject-select').value;
 
-    $('prac-subject').innerHTML = subOptions;
     $('org-subject').innerHTML = subOptions;
     $('admin-subject-select').innerHTML = adminSubOptions || '<option value="Mathematics">Mathematics</option>';
 
-    $('prac-subject').value = prevPracSub;
-    if (!$('prac-subject').value) $('prac-subject').value = 'ALL';
     $('org-subject').value = prevOrgSub;
     if (!$('org-subject').value) $('org-subject').value = 'ALL';
     if (prevAdminSub) $('admin-subject-select').value = prevAdminSub;
@@ -2817,8 +2788,8 @@
       return '<option value="' + escHtml(tp) + '"></option>';
     }).join('');
 
-    populateTopicSelectFromCache('prac', $('prac-subject').value, $('prac-topic').value || 'ALL');
     populateTopicSelectFromCache('org', $('org-subject').value, $('org-topic').value || 'ALL');
+    renderPracticeLiveTests();
 
     const pinRequired = Boolean(STATE.portalData.config && STATE.portalData.config.organizerPinRequired);
     if ($('org-pin-group')) $('org-pin-group').classList.toggle('hidden', !pinRequired);
@@ -2856,22 +2827,17 @@
   }
 
   function updateAvailableCountBadge(prefix) {
-    const badge = $(prefix === 'prac' ? 'practice-available-badge' : 'group-available-badge');
-    if (!badge) return;
-    const subVal = $(prefix + '-subject').value || 'ALL';
-    const topVal = $(prefix + '-topic').value || 'ALL';
+    const badge = $('group-available-badge');
+    if (!badge || prefix !== 'org') return;
+    const subVal = $('org-subject').value || 'ALL';
+    const topVal = $('org-topic').value || 'ALL';
     const cnt = countQuestionsForPair(subVal, topVal);
     badge.textContent = (STATE.lang === 'hi' ? 'उपलब्ध प्रश्न: ' : 'Available Qs: ') + cnt;
     badge.className = 'badge ' + (cnt > 0 ? 'badge-success' : 'badge-danger');
-    if (prefix === 'org' && cnt > 0 && $('org-duration')) {
+    if (cnt > 0 && $('org-duration')) {
       $('org-duration').value = Math.max(5, cnt);
     }
   }
-
-  window.onPracticeFilterChange = function(reloadTopics) {
-    if (reloadTopics) populateTopicSelectFromCache('prac', $('prac-subject').value, 'ALL');
-    else updateAvailableCountBadge('prac');
-  };
 
   window.onGroupFilterChange = function(reloadTopics) {
     if (reloadTopics) populateTopicSelectFromCache('org', $('org-subject').value, 'ALL');
@@ -2935,22 +2901,6 @@
       applyLanguageToDOM();
     }
     startInstantPersonalTest(target.subject, target.topic, target.count);
-  };
-
-  window.startPersonalFromPracticeTab = function(chosenLang) {
-    const sub = $('prac-subject').value || 'ALL';
-    const top = $('prac-topic').value || 'ALL';
-    const cnt = countQuestionsForPair(sub, top);
-    if (cnt <= 0) {
-      showToast(STATE.lang === 'hi' ? 'चुने गए विषय में कोई प्रश्न नहीं है।' : 'No questions in selected subject.', 'warning');
-      return;
-    }
-    if (chosenLang === 'hi' || chosenLang === 'en') {
-      STATE.lang = chosenLang;
-      safeStorageSet(STORAGE_KEYS.LANG, chosenLang);
-      applyLanguageToDOM();
-    }
-    startInstantPersonalTest(sub, top, cnt);
   };
 
   function startInstantPersonalTest(subjectFilter, topicFilter, questionCount) {
@@ -3027,39 +2977,86 @@
     }
   }
 
-  function savePracticeHistoryItem(summary) {
+  function savePracticeHistoryItem(fullResultRes, meta) {
+    const summary = fullResultRes.summary || {};
+    const m = meta || {};
     const list = getPracticeHistory();
     list.unshift({
       date: new Date().toLocaleString(),
-      testName: summary.testName,
+      testName: summary.testName || 'Practice Test',
+      subjectFilter: m.subjectFilter || summary.examName || 'ALL',
+      topicFilter: m.topicFilter || 'ALL',
       score: summary.score,
       maxScore: summary.maxScore,
       accuracy: summary.accuracyPercent,
       correct: summary.correct,
-      wrong: summary.wrong
+      wrong: summary.wrong,
+      unattempted: summary.unattempted || 0,
+      summary: summary,
+      review: Array.isArray(fullResultRes.review) ? fullResultRes.review : []
     });
-    safeStorageSet(STORAGE_KEYS.HISTORY, JSON.stringify(list.slice(0, 20)));
+    const trimmed = list.slice(0, 20);
+    if (!safeStorageSet(STORAGE_KEYS.HISTORY, JSON.stringify(trimmed))) {
+      // Fallback if localStorage quota is tight: keep full review for latest 10 attempts
+      for (let i = 10; i < trimmed.length; i++) trimmed[i].review = [];
+      safeStorageSet(STORAGE_KEYS.HISTORY, JSON.stringify(trimmed));
+    }
   }
+
+  window.openHistoryAnalysis = function(idx) {
+    const list = getPracticeHistory();
+    const h = list[idx];
+    if (!h) return;
+    if (!h.summary || !Array.isArray(h.review) || h.review.length === 0) {
+      showToast(STATE.lang === 'hi' ? 'इस पुराने टेस्ट का विस्तृत विश्लेषण सेव नहीं है। नए टेस्ट का पूरा विश्लेषण दिखेगा।' : 'Detailed review was not saved for this older attempt. All new attempts include full analysis.', 'warning');
+      return;
+    }
+    STATE.results.data = {
+      success: true,
+      mode: 'PERSONAL',
+      canViewResult: true,
+      canViewExplanations: true,
+      summary: h.summary,
+      review: h.review
+    };
+    STATE.results.reviewFilter = 'ALL';
+    renderResultsView();
+    navigateTo('results');
+  };
+
+  window.reattemptFromHistory = function(idx) {
+    const list = getPracticeHistory();
+    const h = list[idx];
+    if (!h) return;
+    openPracticeWithFilter(h.subjectFilter || 'ALL', h.topicFilter || 'ALL');
+  };
 
   function renderPracticeHistory() {
     const container = $('practice-history-container');
     if (!container) return;
     const list = getPracticeHistory();
+    const isHi = (STATE.lang === 'hi');
     if (list.length === 0) {
-      container.innerHTML = '<div class="card-subtitle">' + (STATE.lang === 'hi' ? 'अभी तक कोई स्थानीय अभ्यास रिकॉर्ड नहीं है।' : 'No local practice attempts yet.') + '</div>';
+      container.innerHTML = '<div class="card-subtitle">' + (isHi ? 'अभी तक कोई अभ्यास रिकॉर्ड नहीं है।' : 'No practice attempts yet.') + '</div>';
       return;
     }
     container.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr>' +
-      '<th>' + (STATE.lang === 'hi' ? 'दिनांक' : 'Date') + '</th>' +
-      '<th>' + (STATE.lang === 'hi' ? 'टेस्ट' : 'Test') + '</th>' +
-      '<th>' + (STATE.lang === 'hi' ? 'अंक' : 'Score') + '</th>' +
-      '<th>' + (STATE.lang === 'hi' ? 'सटीकता' : 'Accuracy') + '</th>' +
-      '<th>' + (STATE.lang === 'hi' ? 'सही/गलत' : 'C / W') + '</th>' +
+      '<th>' + (isHi ? 'दिनांक' : 'Date') + '</th>' +
+      '<th>' + (isHi ? 'टेस्ट' : 'Test') + '</th>' +
+      '<th>' + (isHi ? 'अंक' : 'Score') + '</th>' +
+      '<th>' + (isHi ? 'सही / गलत' : 'Correct / Wrong') + '</th>' +
+      '<th>' + (isHi ? 'विश्लेषण / री-अटेम्प्ट' : 'Analysis / Re-Attempt') + '</th>' +
       '</tr></thead><tbody>' +
-      list.map(function(h) {
-        return '<tr><td>' + escHtml(h.date) + '</td><td><strong>' + escHtml(h.testName) + '</strong></td>' +
+      list.map(function(h, idx) {
+        const hasAnalysis = Boolean(h.summary && Array.isArray(h.review) && h.review.length > 0);
+        return '<tr><td style="white-space:nowrap;">' + escHtml(h.date) + '</td>' +
+          '<td><strong>' + escHtml(h.testName) + '</strong><div style="font-size:12px;color:var(--text-muted);">🎯 ' + escHtml(h.accuracy) + '%</div></td>' +
           '<td><span class="badge badge-primary">' + escHtml(h.score) + ' / ' + escHtml(h.maxScore) + '</span></td>' +
-          '<td>' + escHtml(h.accuracy) + '%</td><td>✅ ' + escHtml(h.correct) + ' / ❌ ' + escHtml(h.wrong) + '</td></tr>';
+          '<td style="white-space:nowrap;">✅ ' + escHtml(h.correct) + ' &nbsp; ❌ ' + escHtml(h.wrong) + (h.unattempted !== undefined ? (' &nbsp; ⚪ ' + escHtml(h.unattempted)) : '') + '</td>' +
+          '<td style="display:flex;gap:6px;flex-wrap:wrap;">' +
+          (hasAnalysis ? ('<button type="button" class="btn btn-primary btn-sm" onclick="openHistoryAnalysis(' + idx + ')">📊 ' + (isHi ? 'Analysis' : 'Analysis') + '</button>') : '') +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="reattemptFromHistory(' + idx + ')">🔄 ' + (isHi ? 'Re-Attempt' : 'Re-Attempt') + '</button>' +
+          '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
 
@@ -3974,13 +3971,13 @@
 
   function renderQuizPalettes() {
     const stats = computePaletteStats();
-    const isHi = (STATE.lang === 'hi');
+    // PERMANENT ENGLISH as requested (never switches to Hindi even when question is Hindi)
     const countersHtml =
-      '<div class="palette-counter-item"><span class="p-dot p-answered"></span><span>' + (isHi ? 'उत्तर दिया' : 'Answered') + ': <strong>' + stats.answered + '</strong></span></div>' +
-      '<div class="palette-counter-item"><span class="p-dot p-not-answered"></span><span>' + (isHi ? 'बिना उत्तर' : 'Not Ans') + ': <strong>' + stats.notAnswered + '</strong></span></div>' +
-      '<div class="palette-counter-item"><span class="p-dot p-marked"></span><span>' + (isHi ? 'समीक्षा' : 'Marked') + ': <strong>' + stats.marked + '</strong></span></div>' +
-      '<div class="palette-counter-item"><span class="p-dot p-answered-marked"></span><span>' + (isHi ? 'उत्तर+समीक्षा' : 'Ans+Mark') + ': <strong>' + stats.ansMarked + '</strong></span></div>' +
-      '<div class="palette-counter-item" style="grid-column:span 2;"><span class="p-dot p-not-visited"></span><span>' + (isHi ? 'देखा नहीं गया' : 'Not Visited') + ': <strong>' + stats.notVisited + '</strong></span></div>';
+      '<div class="palette-counter-item"><span class="p-dot p-answered"></span><span>Answered: <strong>' + stats.answered + '</strong></span></div>' +
+      '<div class="palette-counter-item"><span class="p-dot p-not-answered"></span><span>Not Answered: <strong>' + stats.notAnswered + '</strong></span></div>' +
+      '<div class="palette-counter-item"><span class="p-dot p-marked"></span><span>Marked: <strong>' + stats.marked + '</strong></span></div>' +
+      '<div class="palette-counter-item"><span class="p-dot p-answered-marked"></span><span>Marked &amp; Answered: <strong>' + stats.ansMarked + '</strong></span></div>' +
+      '<div class="palette-counter-item" style="grid-column:span 2;"><span class="p-dot p-not-visited"></span><span>Not Visited: <strong>' + stats.notVisited + '</strong></span></div>';
 
     const gridHtml = STATE.quiz.questions.map(function(q, idx) {
       const curCls = (idx === STATE.quiz.currentIndex) ? ' current' : '';
@@ -3991,6 +3988,60 @@
     $('desktop-palette-grid').innerHTML = gridHtml;
     $('mobile-palette-counters').innerHTML = countersHtml;
     $('mobile-palette-grid').innerHTML = gridHtml;
+  }
+
+  function animateQuizCardSwipe(direction) {
+    const card = $('quiz-question-card');
+    if (!card) return;
+    card.classList.remove('swipe-anim-next', 'swipe-anim-prev');
+    void card.offsetWidth;
+    card.classList.add(direction === 'next' ? 'swipe-anim-next' : 'swipe-anim-prev');
+  }
+
+  function initQuizSwipeNavigation() {
+    const card = $('quiz-question-card');
+    if (!card || card.dataset.swipeBound === '1') return;
+    card.dataset.swipeBound = '1';
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    card.addEventListener('touchstart', function(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    card.addEventListener('touchend', function(e) {
+      if (!STATE.quiz.active || STATE.quiz.paused || STATE.quiz.submitting) return;
+      if (!e.changedTouches || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+
+      // Only trigger horizontal swipe when clearly horizontal (prevents accidental vertical scroll swipes)
+      if (Math.abs(dx) >= 52 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        if (dx < 0) {
+          // Swipe Left -> Next Question
+          if (STATE.quiz.currentIndex < STATE.quiz.questions.length - 1) {
+            STATE.quiz.currentIndex++;
+            if (STATE.quiz.mode === 'GROUP' && STATE.quiz.dirtySinceSave) saveGroupDraftQuietly();
+            saveActiveQuizSnapshot();
+            renderCurrentQuizQuestion();
+            renderQuizPalettes();
+            animateQuizCardSwipe('next');
+          }
+        } else {
+          // Swipe Right -> Previous Question
+          if (STATE.quiz.currentIndex > 0) {
+            STATE.quiz.currentIndex--;
+            saveActiveQuizSnapshot();
+            renderCurrentQuizQuestion();
+            renderQuizPalettes();
+            animateQuizCardSwipe('prev');
+          }
+        }
+      }
+    }, { passive: true });
   }
 
   window.openMobilePaletteModal = function() {
@@ -4089,7 +4140,7 @@
         STATE.quiz.active = false;
         clearActiveQuizSnapshot();
         setFocusMode(false);
-        savePracticeHistoryItem(res.summary);
+        savePracticeHistoryItem(res, meta);
         STATE.results.data = res;
         STATE.results.reviewFilter = 'ALL';
         renderResultsView();
@@ -4491,10 +4542,12 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
       pushBrowserHistoryGuard('home');
+      initQuizSwipeNavigation();
       initPortal();
     });
   } else {
     pushBrowserHistoryGuard('home');
+    initQuizSwipeNavigation();
     initPortal();
   }
 })();
