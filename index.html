@@ -1860,7 +1860,8 @@
     THEME: 'rscp_theme',
     HISTORY: 'rscp_practice_history_v1',
     GROUP_SESSION: 'rscp_active_group_v1',
-    ACTIVE_QUIZ: 'rscp_active_quiz_v2'
+    ACTIVE_QUIZ: 'rscp_active_quiz_v2',
+    PORTAL_CACHE: 'rscp_portal_cache_v1'
   };
 
   function safeStorageGet(key, fallback) {
@@ -2604,25 +2605,30 @@
   /* =====================================================================
    * 7. INITIAL LOAD & CLEAN HOME CHAPTER DASHBOARD
    * ===================================================================== */
+  function applyPortalDataPayload(res) {
+    STATE.portalData = res;
+    populateSetupDropdowns();
+    applyLanguageToDOM();
+    renderHomeView();
+    renderAdminChaptersList();
+    checkSavedGroupSessionBanner();
+  }
+
   function refreshPortalData(silent) {
     if (!silent) showLoader(STATE.lang === 'hi' ? 'पोर्टल लोड हो रहा है...' : 'Loading portal...');
     return runServer('getInitialPortalData')
       .then(function(res) {
         if (!silent) hideLoader();
         if (!res || !res.success) {
-          showToast((res && res.error) || 'Failed to load portal data. Run setupExamPortal() in Sheet.', 'error');
+          if (!silent) showToast((res && res.error) || 'Failed to load portal data. Run setupExamPortal() in Sheet.', 'error');
           return;
         }
-        STATE.portalData = res;
-        populateSetupDropdowns();
-        applyLanguageToDOM();
-        renderHomeView();
-        renderAdminChaptersList();
-        checkSavedGroupSessionBanner();
+        safeStorageSet(STORAGE_KEYS.PORTAL_CACHE, JSON.stringify(res));
+        applyPortalDataPayload(res);
       })
       .catch(function(err) {
         if (!silent) hideLoader();
-        showToast('Error: ' + (err.message || err), 'error');
+        if (!silent) showToast('Error: ' + (err.message || err), 'error');
       });
   }
 
@@ -2630,9 +2636,28 @@
     applyTheme();
     applyLanguageToDOM();
     updateOfflineBannerUI();
-    refreshPortalData(false).then(function() {
+
+    // INSTANT 0-SECOND LOAD: Render cached subjects/tests immediately, then refresh silently in background!
+    let hydratedFromCache = false;
+    try {
+      const cachedRaw = safeStorageGet(STORAGE_KEYS.PORTAL_CACHE, '');
+      if (cachedRaw) {
+        const cachedData = JSON.parse(cachedRaw);
+        if (cachedData && cachedData.success) {
+          applyPortalDataPayload(cachedData);
+          hydratedFromCache = true;
+        }
+      }
+    } catch (e) {}
+
+    if (hydratedFromCache) {
       autoResumeInterruptedTestIfAny();
-    });
+      refreshPortalData(true);
+    } else {
+      refreshPortalData(false).then(function() {
+        autoResumeInterruptedTestIfAny();
+      });
+    }
   }
 
   /* =====================================================================
