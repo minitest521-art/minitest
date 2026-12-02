@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>MiniTest</title>
   <meta name="theme-color" content="#312e81">
   <link rel="manifest" href="manifest.json">
@@ -57,7 +60,12 @@
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button, a, .option-item, .select-card, .palette-tile, .nav-btn, .tab-btn, .pill-btn, .gp-act-btn, .gp-palette-fab, .gp-icon-btn, .gp-lang-chip {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
   html, body {
     margin: 0;
     padding: 0;
@@ -623,7 +631,10 @@
     transition: all 0.14s;
   }
   [data-theme="dark"] .option-item { background: var(--bg-soft); border-color: var(--border); }
-  .option-item:hover { border-color: #4f46e5; }
+  @media (hover: hover) and (pointer: fine) {
+    .option-item:hover { border-color: #4f46e5; }
+  }
+  .option-item:active { transform: scale(0.99); }
   .option-item.selected {
     border-color: #312e81;
     background: #eef2ff;
@@ -1021,7 +1032,39 @@
     animation: pulseDanger 1s infinite;
   }
 
+  /* Answer Sheet Quick Grid inside Result/History Analysis */
+  .answer-sheet-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 0 0 16px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+  }
+  .as-tile {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .as-correct { background: #16a34a; color: #ffffff; }
+  .as-wrong { background: #dc2626; color: #ffffff; }
+  .as-unattempted { background: #cbd5e1; color: #1e293b; }
+
   /* RESPONSIVE BREAKPOINTS */
+  @media (max-width: 480px) {
+    #quiz-mode-badge { display: none !important; }
+    .gp-topbar { padding: 8px 10px; }
+    .gp-timer-box { min-width: 28px; padding: 3px 5px; font-size: 14px; }
+  }
   @media (max-width: 959px) {
     .quiz-layout { grid-template-columns: 1fr; padding: 0 10px 92px; }
     .question-card { border-radius: 0; border-left: none; border-right: none; box-shadow: none; padding: 14px 12px 18px; }
@@ -1521,6 +1564,7 @@
       </div>
 
       <div class="gp-top-right">
+        <button id="btn-quiz-fullscreen" type="button" class="gp-icon-btn" onclick="toggleQuizFullscreen()" title="Full Screen Exam Mode">⛶</button>
         <button type="button" class="gp-icon-btn" onclick="toggleTheme()" title="Toggle Light / Dark Mode">
           <span class="theme-toggle-icon">🌙</span>
         </button>
@@ -1740,6 +1784,8 @@
         <button class="btn btn-sm btn-outline rev-filter-btn" data-rev-filter="UNATTEMPTED" onclick="filterResultReview('UNATTEMPTED')" data-i18n="flt_unattempted">छोड़े गए</button>
       </div>
     </div>
+    <!-- Answer Sheet Quick Jump Grid (Green=Correct, Red=Wrong, Grey=Skipped) -->
+    <div id="res-answer-sheet-grid" class="answer-sheet-grid hidden"></div>
     <div id="res-review-list"></div>
   </div>
 </section>
@@ -2405,6 +2451,37 @@
     }
   };
 
+  function enterFullscreenSafe() {
+    try {
+      const el = document.documentElement;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (el.requestFullscreen) el.requestFullscreen().catch(function() {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    } catch (e) {}
+  }
+
+  function exitFullscreenSafe() {
+    try {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) return;
+      if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } catch (e) {}
+  }
+
+  function syncFullscreenButtonIcon() {
+    const btn = $('btn-quiz-fullscreen');
+    if (!btn) return;
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    btn.textContent = isFs ? '⤡' : '⛶';
+    btn.title = isFs ? 'Exit Full Screen' : 'Full Screen Exam Mode';
+  }
+
+  window.toggleQuizFullscreen = function() {
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (isFs) exitFullscreenSafe();
+    else enterFullscreenSafe();
+  };
+
   // Intentionally exit / cancel an active quiz and go back to Home
   window.exitLiveQuizToHome = function() {
     closeSubmitConfirmModal();
@@ -2412,6 +2489,7 @@
     $('quiz-pause-modal').classList.add('hidden');
     $('offline-submit-modal').classList.add('hidden');
     stopQuizTimers();
+    exitFullscreenSafe();
     STATE.quiz.active = false;
     STATE.quiz.submitting = false;
     STATE.quiz.pendingOfflineSubmit = false;
@@ -2897,6 +2975,8 @@
     closePersonalStartModal();
     const target = STATE.pendingPersonalTarget;
     if (!target) return;
+    // Enter Fullscreen right inside user tap gesture for true native app feel!
+    enterFullscreenSafe();
     if (chosenLang === 'hi' || chosenLang === 'en') {
       STATE.lang = chosenLang;
       safeStorageSet(STORAGE_KEYS.LANG, chosenLang);
@@ -3641,6 +3721,7 @@
   };
 
   window.handleStartGroupTest = function() {
+    enterFullscreenSafe();
     showLoader(STATE.lang === 'hi' ? 'ग्रुप टेस्ट शुरू हो रहा है...' : 'Starting live group test...');
     runServer('startGroupTest', {
       roomCode: STATE.group.roomCode,
@@ -3909,12 +3990,21 @@
 
     $('quiz-options-container').innerHTML = order.map(function(canonKey) {
       const isSel = (selectedOpt === canonKey);
-      return '<div class="option-item ' + (isSel ? 'selected' : '') + '" onclick="selectQuizOption(\'' + canonKey + '\')" role="radio" aria-checked="' + isSel + '" tabindex="0">' +
+      return '<div class="option-item ' + (isSel ? 'selected' : '') + '" data-opt="' + canonKey + '" onclick="selectQuizOption(\'' + canonKey + '\')" role="radio" aria-checked="' + isSel + '" tabindex="0">' +
         '<div class="gp-radio-ring"></div>' +
         '<div class="option-text">' + escHtml(optTextMap[canonKey]) + '</div></div>';
     }).join('');
 
     $('btn-q-prev').disabled = (STATE.quiz.currentIndex === 0);
+  }
+
+  function updateSelectedOptionVisual(selectedOpt) {
+    const nodes = document.querySelectorAll('#quiz-options-container .option-item');
+    for (let i = 0; i < nodes.length; i++) {
+      const isSel = (nodes[i].getAttribute('data-opt') === selectedOpt);
+      nodes[i].classList.toggle('selected', isSel);
+      nodes[i].setAttribute('aria-checked', isSel ? 'true' : 'false');
+    }
   }
 
   window.toggleCurrentQuestionBookmark = function() {
@@ -3924,7 +4014,7 @@
     else STATE.quiz.marked[q.id] = true;
     STATE.quiz.dirtySinceSave = true;
     saveActiveQuizSnapshot();
-    renderCurrentQuizQuestion();
+    $('btn-quiz-bookmark').classList.toggle('marked-active', Boolean(STATE.quiz.marked[q.id]));
     renderQuizPalettes();
   };
 
@@ -3933,8 +4023,9 @@
     if (!q || STATE.quiz.submitting) return;
     STATE.quiz.answers[q.id] = canonOption;
     STATE.quiz.dirtySinceSave = true;
+    // Instant class toggle on existing DOM (NO innerHTML rebuild -> 100% 1-tap responsive!)
+    updateSelectedOptionVisual(canonOption);
     saveActiveQuizSnapshot();
-    renderCurrentQuizQuestion();
     renderQuizPalettes();
   };
 
@@ -3943,8 +4034,8 @@
     if (!q || STATE.quiz.submitting) return;
     delete STATE.quiz.answers[q.id];
     STATE.quiz.dirtySinceSave = true;
+    updateSelectedOptionVisual('');
     saveActiveQuizSnapshot();
-    renderCurrentQuizQuestion();
     renderQuizPalettes();
   };
 
@@ -4071,8 +4162,7 @@
       isHorizontalDrag = false;
       swipeLockedVertical = false;
       lastDx = 0;
-      card.classList.remove('swipe-anim-next', 'swipe-anim-prev');
-      card.style.transition = 'none';
+      // IMPORTANT: Do NOT mutate card.style on touchstart so 1-tap option clicks NEVER get swallowed!
     }, { passive: true });
 
     card.addEventListener('touchmove', function(e) {
@@ -4086,8 +4176,11 @@
           swipeLockedVertical = true;
           return;
         }
-        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        // Require deliberate 24px horizontal drag so finger jitter during tap NEVER triggers swipe
+        if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.5) {
           isHorizontalDrag = true;
+          card.classList.remove('swipe-anim-next', 'swipe-anim-prev');
+          card.style.transition = 'none';
         } else {
           return;
         }
@@ -4104,16 +4197,13 @@
     }, { passive: true });
 
     card.addEventListener('touchend', function() {
-      if (!isHorizontalDrag) {
-        resetCardPosition(false);
-        return;
-      }
+      // If it was a normal tap (not a horizontal drag), touch NOTHING so native click fires instantly!
+      if (!isHorizontalDrag) return;
       const elapsed = Math.max(1, Date.now() - touchStartTime);
       const velocity = Math.abs(lastDx) / elapsed;
-      const shouldSwitch = (Math.abs(lastDx) >= 48 || (Math.abs(lastDx) >= 26 && velocity > 0.35));
+      const shouldSwitch = (Math.abs(lastDx) >= 52 || (Math.abs(lastDx) >= 32 && velocity > 0.38));
 
       if (shouldSwitch && lastDx < 0 && STATE.quiz.currentIndex < STATE.quiz.questions.length - 1) {
-        // Silky glide out left -> switch -> glide in right
         card.style.transition = 'transform 0.12s ease-out, opacity 0.12s ease-out';
         card.style.transform = 'translate3d(-70px, 0, 0)';
         card.style.opacity = '0.25';
@@ -4129,7 +4219,6 @@
           animateQuizCardSwipe('next');
         }, 115);
       } else if (shouldSwitch && lastDx > 0 && STATE.quiz.currentIndex > 0) {
-        // Silky glide out right -> switch -> glide in left
         card.style.transition = 'transform 0.12s ease-out, opacity 0.12s ease-out';
         card.style.transform = 'translate3d(70px, 0, 0)';
         card.style.opacity = '0.25';
@@ -4149,7 +4238,7 @@
     }, { passive: true });
 
     card.addEventListener('touchcancel', function() {
-      resetCardPosition(true);
+      if (isHorizontalDrag) resetCardPosition(true);
     }, { passive: true });
   }
 
@@ -4248,6 +4337,7 @@
           return;
         }
         attachPerQuestionTimesToReview(res, qSecondsSnapshot);
+        exitFullscreenSafe();
         STATE.quiz.active = false;
         clearActiveQuizSnapshot();
         setFocusMode(false);
@@ -4290,6 +4380,7 @@
         }
         if (!res.success) { showToast(res.error || 'Group submit failed', 'error'); return; }
         attachPerQuestionTimesToReview(res, qSecondsSnapshot);
+        exitFullscreenSafe();
         STATE.quiz.active = false;
         clearActiveQuizSnapshot();
         setFocusMode(false);
@@ -4455,13 +4546,40 @@
     }
 
     const revSection = $('res-review-section');
+    const asGrid = $('res-answer-sheet-grid');
     if (res.canViewExplanations && Array.isArray(res.review) && res.review.length > 0) {
       revSection.classList.remove('hidden');
-      renderReviewItemsList();
+      // Render clickable Answer Sheet Grid (1..N)
+      if (asGrid) {
+        asGrid.innerHTML = res.review.map(function(it) {
+          const tCls = it.status === 'CORRECT' ? 'as-correct' : (it.status === 'WRONG' ? 'as-wrong' : 'as-unattempted');
+          return '<button type="button" class="as-tile ' + tCls + '" onclick="scrollToReviewQuestion(' + it.index + ')" title="Q' + it.index + ' — ' + it.status + '">' + it.index + '</button>';
+        }).join('');
+        asGrid.classList.remove('hidden');
+      }
+      filterResultReview(STATE.results.reviewFilter || 'ALL');
+    } else if (!isGroup && res.canViewResult) {
+      // Legacy pre-update history entry: show clear message instead of blank area
+      revSection.classList.remove('hidden');
+      if (asGrid) asGrid.classList.add('hidden');
+      $('res-review-list').innerHTML =
+        '<div class="card" style="background:var(--bg-soft);margin:0;text-align:center;">' +
+        '<strong>' + (isHi ? 'ℹ️ यह पुराना टेस्ट है (अपडेट से पहले का)' : 'ℹ️ Older Attempt (Before Answer Sheet Update)') + '</strong>' +
+        '<p class="card-subtitle" style="margin-top:6px;">' +
+        (isHi ? 'अब आप जो भी नया टेस्ट देंगे, उसकी पूरी 1–20 Answer Sheet (सही/गलत प्रश्न व व्याख्या सहित) हमेशा यहाँ खुलेगी!' : 'Every new test you take now automatically saves its complete question-by-question Answer Sheet here!') +
+        '</p></div>';
     } else {
       revSection.classList.add('hidden');
     }
   }
+
+  window.scrollToReviewQuestion = function(qNum) {
+    if (STATE.results.reviewFilter !== 'ALL') {
+      filterResultReview('ALL');
+    }
+    const target = document.getElementById('rev-card-' + qNum);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   window.filterResultReview = function(flt) {
     STATE.results.reviewFilter = flt;
@@ -4524,7 +4642,7 @@
         ? ('<span class="badge ' + timeBadgeCls + '" title="Time spent on this question">⏱️ ' + formatMMSS(it.timeSpentSec) + '</span>')
         : '';
 
-      return '<div class="review-card ' + cls + '">' +
+      return '<div id="rev-card-' + it.index + '" class="review-card ' + cls + '">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
         '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><strong>Q' + it.index + '</strong> ' + statusBadge + ' ' + timeBadgeHtml +
         '<span class="badge badge-neutral">' + escHtml(it.subject) + (it.topic && it.topic.toLowerCase() !== 'general' ? (' • ' + escHtml(it.topic)) : '') + '</span></div>' +
@@ -4652,6 +4770,10 @@
       e.returnValue = '';
     }
   });
+
+  // Sync fullscreen icon whenever browser enters/exits fullscreen
+  document.addEventListener('fullscreenchange', syncFullscreenButtonIcon);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenButtonIcon);
 
   // Save instantly when mobile browser is minimized / screen locked
   document.addEventListener('visibilitychange', function() {
