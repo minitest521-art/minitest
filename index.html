@@ -1959,35 +1959,9 @@
       </div>
     </div>
 
-    <!-- TAB 2: ORGANIZER CREATE GROUP ROOM (ONLY PIN, TIME, RESULT VISIBILITY, EXPLANATION VISIBILITY) -->
+    <!-- TAB 2: ORGANIZER CREATE GROUP ROOM (EXISTING BANK OR DIRECT AI PASTE) -->
     <div id="group-panel-create" class="hidden">
-      <!-- Selected Test Banner -->
-      <div id="org-selected-test-banner" class="card hidden" style="background:var(--primary-soft);border-color:var(--primary);padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div>
-          <strong id="org-selected-test-title" style="color:var(--primary);font-size:15px;">Selected Test</strong>
-          <div id="org-selected-test-meta" style="font-size:12.5px;color:var(--text-muted);">+1 / -0.33 • Max 20</div>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleManualGroupTestPicker()" data-i18n="btn_change_test">बदलें</button>
-      </div>
-
-      <!-- Compact Test Picker (only visible if opened directly from navbar without clicking a chapter card) -->
-      <div id="org-manual-test-picker" class="form-grid" style="margin-bottom:10px;">
-        <div class="form-group">
-          <label class="form-label" for="org-subject" data-i18n="lbl_subject">विषय / Book Name</label>
-          <select id="org-subject" class="form-control" onchange="onGroupFilterChange(true)"></select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="org-topic" data-i18n="lbl_topic">अध्याय (Topic - वैकल्पिक)</label>
-          <select id="org-topic" class="form-control" onchange="onGroupFilterChange(false)"></select>
-        </div>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-        <span class="badge badge-success" data-i18n="org_autojoin_note">✅ आप भी इस टेस्ट में अपने-आप जुड़ जाएँगे!</span>
-        <span id="group-available-badge" class="badge badge-primary">--</span>
-      </div>
-
-      <!-- ORGANIZER AUTH STATUS BAR (Firebase Email/Password) -->
+      <!-- ORGANIZER AUTH STATUS BAR (Firebase Email/Password — 1-Time Persistent Login) -->
       <div id="group-org-auth-bar" class="card" style="background:var(--bg-soft);padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <span id="group-org-auth-text" style="font-size:13.5px;font-weight:700;">🔒 नया ग्रुप रूम बनाने के लिए Organizer लॉगिन आवश्यक है।</span>
         <div style="display:flex;gap:8px;">
@@ -1996,14 +1970,81 @@
         </div>
       </div>
 
+      <!-- SOURCE SWITCHER: EXISTING QUESTION BANK vs DIRECT AI PASTE -->
+      <div class="tabs-bar" style="margin-bottom:14px;">
+        <button id="btn-grp-src-bank" type="button" class="tab-btn active" onclick="switchGroupCreateSource('bank')" data-i18n="grp_src_bank">📚 Question Bank से</button>
+        <button id="btn-grp-src-direct" type="button" class="tab-btn" onclick="switchGroupCreateSource('direct')" data-i18n="grp_src_direct">⚡ Direct AI Paste</button>
+      </div>
+
+      <!-- MODE A: EXISTING QUESTION BANK PICKER -->
+      <div id="org-bank-source-section">
+        <!-- Selected Test Banner -->
+        <div id="org-selected-test-banner" class="card hidden" style="background:var(--primary-soft);border-color:var(--primary);padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong id="org-selected-test-title" style="color:var(--primary);font-size:15px;">Selected Test</strong>
+            <div id="org-selected-test-meta" style="font-size:12.5px;color:var(--text-muted);">+1 / -0.33 • Max 20</div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleManualGroupTestPicker()" data-i18n="btn_change_test">बदलें</button>
+        </div>
+
+        <!-- Compact Test Picker -->
+        <div id="org-manual-test-picker" class="form-grid" style="margin-bottom:10px;">
+          <div class="form-group">
+            <label class="form-label" for="org-subject" data-i18n="lbl_subject">विषय / Subject</label>
+            <select id="org-subject" class="form-control" onchange="onGroupFilterChange(true)"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="org-topic" data-i18n="lbl_topic">अध्याय (Topic - वैकल्पिक)</label>
+            <select id="org-topic" class="form-control" onchange="onGroupFilterChange(false)"></select>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <span class="badge badge-success" data-i18n="org_autojoin_note">✅ आप भी इस टेस्ट में अपने-आप जुड़ जाएँगे!</span>
+          <span id="group-available-badge" class="badge badge-primary">--</span>
+        </div>
+      </div>
+
+      <!-- MODE B: DIRECT AI PASTE (CREATE GROUP INSTANTLY WITH AI PROMPT) -->
+      <div id="org-direct-paste-section" class="hidden" style="margin-bottom:14px;">
+        <div class="card" style="background:var(--bg-soft);padding:14px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <strong style="font-size:14px;" data-i18n="grp_direct_title">⚡ सीधे AI से बने प्रश्न पेस्ट करें और तुरंत ग्रुप रूम बनाएँ</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="copyAiPdfPrompt()" data-i18n="btn_copy_ai_prompt">📋 AI PDF Prompt कॉपी करें</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
+                📁 CSV/JSON
+                <input id="org-direct-file-input" type="file" accept=".json,.csv,.tsv,.txt" style="display:none;" onchange="handleGroupDirectFileImport()">
+              </label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearGroupDirectPasteBox()">🧹</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <label class="form-label" for="org-direct-subject" data-i18n="lbl_subject">विषय / Subject</label>
+            <select id="org-direct-subject" class="form-control">
+              <option value="Math">Math</option>
+              <option value="Current Affairs">Current Affairs</option>
+              <option value="Reasoning">Reasoning</option>
+              <option value="Science">Science</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="org-direct-raw-text" data-i18n="lbl_grp_paste_ai">AI से बने प्रश्न यहाँ Paste करें (Markdown Table / JSON / CSV / Excel)</label>
+            <textarea id="org-direct-raw-text" class="form-control" style="min-height:140px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;" placeholder="| Question Hindi | Question English | Option A Hindi | Option A English | Option B Hindi | Option B English | Option C Hindi | Option C English | Option D Hindi | Option D English | Correct Option | Explanation Hindi | Explanation English |"></textarea>
+          </div>
+        </div>
+      </div>
+
       <!-- ROOM CONFIGURATION FIELDS -->
       <div class="form-grid">
         <div class="form-group">
-          <label class="form-label" for="org-test-name" data-i18n="lbl_test_name">टेस्ट का नाम (वैकल्पिक)</label>
-          <input id="org-test-name" class="form-control" type="text" maxlength="100" placeholder="जैसे: SSC Maths Mock Test #1">
+          <label class="form-label" for="org-test-name" data-i18n="lbl_direct_group_name">ग्रुप टेस्ट का नाम (Direct Group Name)</label>
+          <input id="org-test-name" class="form-control" type="text" maxlength="100" placeholder="e.g. Math Live Test #1, Current Affairs Quiz">
         </div>
 
-        <div class="form-group">
+        <div id="org-qcount-group" class="form-group">
           <label class="form-label" for="org-qcount" data-i18n="lbl_qcount">प्रश्नों की संख्या</label>
           <input id="org-qcount" class="form-control" type="number" min="1" max="200" value="20">
         </div>
@@ -2869,6 +2910,11 @@
       lbl_org_name: 'आयोजक का नाम (Organizer)',
       lbl_max_part: '👥 अधिकतम प्रतिभागी (2–20)',
       lbl_test_name: 'टेस्ट का नाम (वैकल्पिक)',
+      lbl_direct_group_name: 'ग्रुप टेस्ट का नाम (Direct Group Name)',
+      grp_src_bank: '📚 Question Bank से',
+      grp_src_direct: '⚡ Direct AI Paste',
+      grp_direct_title: '⚡ सीधे AI से बने प्रश्न पेस्ट करें और तुरंत ग्रुप रूम बनाएँ',
+      lbl_grp_paste_ai: 'AI से बने प्रश्न यहाँ Paste करें (Markdown Table / JSON / CSV / Excel)',
       btn_copy_link: '🔗 लिंक कॉपी',
       btn_show_qr: '📱 QR',
       qr_scan_hint: 'छात्र इस QR को स्कैन करके सीधे रूम जॉइन कर सकते हैं:',
@@ -3120,6 +3166,11 @@
       lbl_org_name: 'Organizer Name',
       lbl_max_part: '👥 Max Participants (2–20)',
       lbl_test_name: 'Test Name (Optional)',
+      lbl_direct_group_name: 'Direct Group Name',
+      grp_src_bank: '📚 From Question Bank',
+      grp_src_direct: '⚡ Direct AI Paste',
+      grp_direct_title: '⚡ Paste AI-generated questions directly & create Group Room instantly',
+      lbl_grp_paste_ai: 'Paste AI Questions here (Markdown Table / JSON / CSV / Excel)',
       btn_copy_link: '🔗 Invite Link',
       btn_show_qr: '📱 QR',
       qr_scan_hint: 'Students can scan this QR code to join the room instantly:',
@@ -3225,6 +3276,7 @@
     ptSubjectFilter: 'ALL',
     ptSearchQuery: '',
     personalStartMode: 'EXAM',
+    groupCreateSource: 'bank',
     admin: {
       tab: 'upload',
       previewData: null,
@@ -3862,7 +3914,7 @@
         (isHi ? 'सभी विषय' : 'All Subjects') + ' (' + (pd.totalPublishedQuestions || 0) + ')</button>';
 
       subjects.forEach(function(sub) {
-        const label = isHi ? sub.nameHi : sub.nameEn;
+        const label = sub.nameEn || sub.key;
         const active = (STATE.homeSubjectFilter === sub.key);
         pillsHtml += '<button type="button" class="btn btn-sm ' + (active ? 'btn-primary' : 'btn-outline') + '" onclick="filterHomeBySubject(\'' + escJsArg(sub.key) + '\')">' +
           escHtml(label) + ' (' + sub.questionCount + ')</button>';
@@ -3892,7 +3944,7 @@
     }
 
     container.innerHTML = filtered.map(function(sub) {
-      const label = isHi ? sub.nameHi : sub.nameEn;
+      const label = sub.nameEn || sub.key;
       const qTxt = isHi ? (sub.questionCount + ' प्रश्न') : (sub.questionCount + ' Questions');
       return '<div class="select-card" style="cursor:default;">' +
         '<div><div class="select-card-title">' + escHtml(label) + '</div>' +
@@ -3939,7 +3991,7 @@
       let pillsHtml = '<button type="button" class="btn btn-sm ' + (STATE.ptSubjectFilter === 'ALL' ? 'btn-primary' : 'btn-outline') + '" onclick="filterPracticeBySubject(\'ALL\')">' + (isHi ? 'सभी' : 'All') + '</button>';
       subjects.forEach(function(s) {
         const active = (STATE.ptSubjectFilter === s.key);
-        pillsHtml += '<button type="button" class="btn btn-sm ' + (active ? 'btn-primary' : 'btn-outline') + '" onclick="filterPracticeBySubject(\'' + escJsArg(s.key) + '\')">' + escHtml(isHi ? s.nameHi : s.nameEn) + '</button>';
+        pillsHtml += '<button type="button" class="btn btn-sm ' + (active ? 'btn-primary' : 'btn-outline') + '" onclick="filterPracticeBySubject(\'' + escJsArg(s.key) + '\')">' + escHtml(s.nameEn || s.key) + '</button>';
       });
       pillsBox.innerHTML = pillsHtml;
     }
@@ -3984,21 +4036,29 @@
     const subjects = STATE.portalData.subjects || [];
     const chapters = STATE.portalData.chapters || [];
 
-    let subOptions = '<option value="ALL">ALL (सभी विषय)</option>';
+    let subOptions = '<option value="ALL">All Subjects</option>';
     let adminSubOptions = '';
     subjects.forEach(function(s) {
-      const optHtml = '<option value="' + escHtml(s.key) + '">' + escHtml(s.key) + (s.nameHi && s.nameHi !== s.key ? (' — ' + escHtml(s.nameHi)) : '') + ' (' + s.questionCount + ')</option>';
+      const enLabel = s.nameEn || s.key;
+      const optHtml = '<option value="' + escHtml(s.key) + '">' + escHtml(enLabel) + ' (' + s.questionCount + ')</option>';
       subOptions += optHtml;
-      adminSubOptions += '<option value="' + escHtml(s.key) + '">' + escHtml(s.key) + (s.nameHi && s.nameHi !== s.key ? (' — ' + escHtml(s.nameHi)) : '') + '</option>';
+      adminSubOptions += '<option value="' + escHtml(s.key) + '">' + escHtml(enLabel) + '</option>';
     });
 
     const prevOrgSub = $('org-subject').value || 'ALL';
     const prevCtSub = ($('ct-subject') && $('ct-subject').value) || 'ALL';
     const prevAdminSub = $('admin-subject-select').value;
+    const prevDirSub = ($('org-direct-subject') && $('org-direct-subject').value) || 'Math';
 
     $('org-subject').innerHTML = subOptions;
     if ($('ct-subject')) $('ct-subject').innerHTML = subOptions;
-    $('admin-subject-select').innerHTML = adminSubOptions || '<option value="Mathematics">Mathematics</option>';
+    const defaultCleanOpts = '<option value="Math">Math</option><option value="Current Affairs">Current Affairs</option><option value="Reasoning">Reasoning</option><option value="Science">Science</option>';
+    $('admin-subject-select').innerHTML = adminSubOptions || defaultCleanOpts;
+    if ($('org-direct-subject')) {
+      $('org-direct-subject').innerHTML = adminSubOptions || defaultCleanOpts;
+      $('org-direct-subject').value = prevDirSub;
+      if (!$('org-direct-subject').value) $('org-direct-subject').value = 'Math';
+    }
 
     $('org-subject').value = prevOrgSub;
     if (!$('org-subject').value) $('org-subject').value = 'ALL';
@@ -6043,19 +6103,63 @@
     showToast(STATE.lang === 'hi' ? '⬇️ मॉनिटर रिपोर्ट CSV डाउनलोड हो गई!' : '⬇️ Monitor CSV exported!', 'success');
   };
 
+  window.switchGroupCreateSource = function(mode) {
+    STATE.groupCreateSource = (mode === 'direct') ? 'direct' : 'bank';
+    const isDirect = (STATE.groupCreateSource === 'direct');
+    if ($('btn-grp-src-bank')) $('btn-grp-src-bank').classList.toggle('active', !isDirect);
+    if ($('btn-grp-src-direct')) $('btn-grp-src-direct').classList.toggle('active', isDirect);
+    if ($('org-bank-source-section')) $('org-bank-source-section').classList.toggle('hidden', isDirect);
+    if ($('org-direct-paste-section')) $('org-direct-paste-section').classList.toggle('hidden', !isDirect);
+    if ($('org-qcount-group')) $('org-qcount-group').classList.toggle('hidden', isDirect);
+  };
+
+  window.clearGroupDirectPasteBox = function() {
+    if ($('org-direct-raw-text')) $('org-direct-raw-text').value = '';
+  };
+
+  window.handleGroupDirectFileImport = function() {
+    const inp = $('org-direct-file-input');
+    if (!inp || !inp.files || !inp.files[0]) return;
+    const file = inp.files[0];
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      if ($('org-direct-raw-text')) $('org-direct-raw-text').value = String((ev && ev.target && ev.target.result) || '');
+      inp.value = '';
+      showToast((STATE.lang === 'hi' ? '📁 फ़ाइल लोड हो गई: ' : '📁 Loaded: ') + file.name, 'success');
+    };
+    reader.readAsText(file, 'UTF-8');
+  };
+
   window.handleCreateGroupRoom = function() {
+    const isDirect = (STATE.groupCreateSource === 'direct');
+    const directRaw = ($('org-direct-raw-text') && $('org-direct-raw-text').value || '').trim();
+    const directName = ($('org-test-name') && $('org-test-name').value || '').trim();
+    const directSub = ($('org-direct-subject') && $('org-direct-subject').value) || 'Math';
+
     const sub = (STATE.selectedGroupTarget && STATE.selectedGroupTarget.subject) || $('org-subject').value || 'ALL';
     const top = (STATE.selectedGroupTarget && STATE.selectedGroupTarget.topic) || $('org-topic').value || 'ALL';
     const availCnt = countQuestionsForPair(sub, top);
-    if (availCnt <= 0) {
-      showToast(STATE.lang === 'hi' ? 'चुने गए टेस्ट में कोई प्रश्न उपलब्ध नहीं है।' : 'No questions available in selected test.', 'error');
+
+    if (isDirect) {
+      if (!directName) {
+        showToast(STATE.lang === 'hi' ? 'कृपया ग्रुप टेस्ट का नाम (Direct Group Name) लिखें।' : 'Please enter a Direct Group Name.', 'warning');
+        if ($('org-test-name')) $('org-test-name').focus();
+        return;
+      }
+      if (!directRaw) {
+        showToast(STATE.lang === 'hi' ? 'कृपया AI से बने प्रश्न बॉक्स में Paste करें।' : 'Please paste AI-generated questions in the box.', 'warning');
+        if ($('org-direct-raw-text')) $('org-direct-raw-text').focus();
+        return;
+      }
+    } else if (availCnt <= 0) {
+      showToast(STATE.lang === 'hi' ? 'चुने गए टेस्ट में कोई प्रश्न उपलब्ध नहीं है। या तो "⚡ Direct AI Paste" से सीधे प्रश्न पेस्ट करें।' : 'No questions available in selected test. Try "⚡ Direct AI Paste".', 'error');
       return;
     }
 
     getOrganizerIdTokenOrPrompt().then(function(idToken) {
       if (!idToken) return;
       const maxPartVal = Math.min(20, Math.max(2, Number(($('org-max-part') && $('org-max-part').value) || 20) || 20));
-      const reqQCount = Math.min(availCnt, Math.max(1, Number(($('org-qcount') && $('org-qcount').value) || availCnt) || availCnt));
+      const reqQCount = isDirect ? 200 : Math.min(availCnt, Math.max(1, Number(($('org-qcount') && $('org-qcount').value) || availCnt) || availCnt));
       const posM = Math.min(10, Math.max(0.25, Number(($('org-pos-marks') && $('org-pos-marks').value) || 1) || 1));
       const negRaw = Number($('org-neg-marks') ? $('org-neg-marks').value : 0.33);
       const negM = isNaN(negRaw) ? 0.33 : Math.max(0, Math.min(5, negRaw));
@@ -6064,11 +6168,13 @@
         firebaseIdToken: idToken,
         organizerName: 'Host',
         autoJoinOrganizer: true,
-        testName: ($('org-test-name') && $('org-test-name').value || '').trim(),
-        subjectFilter: sub,
-        topicFilter: top,
+        testName: directName,
+        subjectFilter: isDirect ? directSub : sub,
+        topicFilter: isDirect ? directName : top,
+        directQuestionsRaw: isDirect ? directRaw : '',
+        directSubject: isDirect ? directSub : '',
         questionCount: reqQCount,
-        durationMinutes: Number($('org-duration').value) || Math.max(5, reqQCount),
+        durationMinutes: Number($('org-duration').value) || Math.max(5, isDirect ? 20 : reqQCount),
         marksCorrect: posM,
         negativeMarks: negM,
         questionOrder: ($('org-qorder') && $('org-qorder').value) || 'Random',
@@ -6078,13 +6184,19 @@
         explanationVisibility: $('org-exp-vis').value
       };
 
-      showLoader(STATE.lang === 'hi' ? 'ग्रुप रूम बनाया जा रहा है...' : 'Creating group room...');
+      showLoader(isDirect
+        ? (STATE.lang === 'hi' ? 'प्रश्न अपलोड कर ग्रुप रूम बनाया जा रहा है...' : 'Uploading questions & creating group room...')
+        : (STATE.lang === 'hi' ? 'ग्रुप रूम बनाया जा रहा है...' : 'Creating group room...'));
       runServer('createGroupSession', payload)
         .then(function(res) {
           hideLoader();
           if (!res || !res.success) {
             showToast((res && res.error) || 'Failed to create room.', 'error');
             return;
+          }
+          if (isDirect) {
+            if ($('org-direct-raw-text')) $('org-direct-raw-text').value = '';
+            refreshPortalData(true);
           }
           STATE.group.role = 'ORGANIZER';
           STATE.group.roomCode = res.roomCode;
@@ -6097,7 +6209,8 @@
           STATE.group.isReady = true;
           persistGroupParticipantSession();
           syncOrganizerRoomMetaToFirebase(res.roomCode, res.session);
-          showToast((STATE.lang === 'hi' ? '✅ रूम तैयार है और आप भी जुड़ गए हैं! कोड: ' : '✅ Room ready & you auto-joined! Code: ') + res.roomCode, 'success');
+          const extraTxt = (res.uploadedDirectCount > 0) ? (' (' + res.uploadedDirectCount + ' Qs added!)') : '';
+          showToast((STATE.lang === 'hi' ? '✅ रूम तैयार है और आप भी जुड़ गए हैं! कोड: ' : '✅ Room ready & you auto-joined! Code: ') + res.roomCode + extraTxt, 'success');
           enterWaitingRoomUI();
         })
         .catch(function(err) {
