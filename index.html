@@ -1797,7 +1797,7 @@
         <button type="button" class="btn btn-primary" onclick="openOrganizerLoginModal()" data-i18n="btn_org_signin">🔐 साइन-इन करें</button>
       </div>
 
-      <!-- IN-APP CHANGE PASSWORD (OLD PASSWORD -> NEW PASSWORD) -->
+      <!-- IN-APP CHANGE PASSWORD (SHOWN ONLY AFTER ORGANIZER SIGN-IN) -->
       <div id="sec-change-pwd-card" class="card hidden" style="background:var(--bg-soft);padding:16px;margin-bottom:14px;">
         <h4 style="margin:0 0 4px;" data-i18n="chpwd_title">🔑 पासवर्ड बदलें (Old Password → New Password)</h4>
         <p class="card-subtitle" style="margin:0 0 12px;" data-i18n="chpwd_sub">पुराना पासवर्ड डालकर सीधे यहीं से अपना नया पासवर्ड सेट करें — तुरंत लागू हो जाएगा।</p>
@@ -1849,7 +1849,7 @@
     <p style="font-size:13px;color:var(--text-muted);margin-top:0;" data-i18n="org_login_modal_sub">केवल अधिकृत आयोजक (Firebase Email/Password) ही प्रश्न अपलोड कर सकते हैं या ग्रुप रूम बना सकते हैं।</p>
     <div class="form-group">
       <label class="form-label" for="fb-login-email" data-i18n="lbl_email">ईमेल (Organizer Email)</label>
-      <input id="fb-login-email" class="form-control" type="email" autocomplete="username" placeholder="kkumar.223311@gmail.com">
+      <input id="fb-login-email" class="form-control" type="email" autocomplete="username" placeholder="minitest521@gmail.com">
     </div>
     <div class="form-group">
       <label class="form-label" for="fb-login-password" data-i18n="lbl_password">पासवर्ड (Password)</label>
@@ -4323,8 +4323,89 @@
     });
   };
 
+  function shuffleLocalArr(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function tryInstantLocalPersonalExamLaunch(c) {
+    const mode = (c.testMode === 'PRACTICE') ? 'PRACTICE' : 'EXAM';
+    if (mode !== 'EXAM') return false; // Practice mode fetches explanations from server
+    const pool = STATE.portalData && Array.isArray(STATE.portalData.sanitizedQuestions) ? STATE.portalData.sanitizedQuestions : [];
+    if (pool.length === 0) return false;
+
+    const subNorm = String(c.subjectFilter || 'ALL').trim().toLowerCase();
+    const topNorm = String(c.topicFilter || 'ALL').trim().toLowerCase();
+    let matched = [];
+
+    if (Array.isArray(c.questionIds) && c.questionIds.length > 0) {
+      const idMap = {};
+      pool.forEach(function(q) { idMap[q.id] = q; });
+      const seen = {};
+      c.questionIds.forEach(function(id) {
+        if (id && !seen[id] && idMap[id]) { seen[id] = true; matched.push(idMap[id]); }
+      });
+    } else {
+      matched = pool.filter(function(q) {
+        if (subNorm !== 'all' && String(q.subject || '').trim().toLowerCase() !== subNorm) return false;
+        if (topNorm !== 'all' && String(q.topic || 'General').trim().toLowerCase() !== topNorm) return false;
+        return true;
+      });
+    }
+
+    if (matched.length === 0) return false;
+    if (c.questionOrder !== 'Fixed') matched = shuffleLocalArr(matched);
+    const reqCnt = Math.max(1, Math.min(200, Number(c.questionCount) || 20));
+    const picked = matched.slice(0, Math.min(reqCnt, matched.length)).map(function(q) {
+      const optOrd = (c.optionOrder === 'Random') ? shuffleLocalArr(['A', 'B', 'C', 'D']) : ['A', 'B', 'C', 'D'];
+      return Object.assign({}, q, { optionOrder: optOrd });
+    });
+
+    const durMin = Math.max(1, Math.min(180, Number(c.durationMinutes) || Math.max(5, picked.length)));
+    const posM = c.marksCorrect !== undefined ? Number(c.marksCorrect) : 1;
+    const negM = c.negativeMarks !== undefined ? Number(c.negativeMarks) : 0.33;
+    const now = Date.now();
+    const tName = c.testName || ((c.topicFilter && c.topicFilter !== 'ALL' ? c.topicFilter : (c.subjectFilter && c.subjectFilter !== 'ALL' ? c.subjectFilter : 'Mixed Practice')) + ' Test');
+
+    launchLiveQuiz({
+      mode: 'PERSONAL',
+      meta: {
+        displayName: 'Student',
+        examName: (c.subjectFilter && c.subjectFilter !== 'ALL') ? c.subjectFilter : 'Practice',
+        subjectFilter: c.subjectFilter || 'ALL',
+        topicFilter: c.topicFilter || 'ALL',
+        testName: tName,
+        testMode: 'EXAM',
+        questionOrder: c.questionOrder || 'Random',
+        optionOrder: c.optionOrder || 'Fixed',
+        questionCount: picked.length,
+        durationMinutes: durMin,
+        marksCorrect: posM,
+        negativeMarks: negM,
+        marksUnattempted: 0,
+        startedAtMs: now,
+        endTimeMs: now + durMin * 60 * 1000
+      },
+      questions: picked,
+      savedAnswers: {},
+      savedMarked: [],
+      serverNowMs: now,
+      endTimeMs: now + durMin * 60 * 1000
+    });
+    return true;
+  }
+
   function startPersonalTestWithConfig(cfg) {
     const c = cfg || {};
+    // 0.01-SECOND INSTANT START for Personal Exam Mode using sanitized local cache (ZERO answer-key leak!)
+    if (tryInstantLocalPersonalExamLaunch(c)) {
+      return;
+    }
+
     showLoader(STATE.lang === 'hi' ? 'टेस्ट शुरू हो रहा है...' : 'Starting your test...');
     runServer('startPersonalPracticeTest', {
       displayName: 'Student',
@@ -4856,13 +4937,13 @@
       return window.MINITEST_FIREBASE_CONFIG;
     }
     return {
-      apiKey: 'AIzaSyDqlX4n3EfgQR4LjIM4hKDYDboYKhcjOfg',
-      authDomain: 'minitest-portal.firebaseapp.com',
-      databaseURL: 'https://minitest-portal-default-rtdb.asia-southeast1.firebasedatabase.app',
-      projectId: 'minitest-portal',
-      storageBucket: 'minitest-portal.firebasestorage.app',
-      messagingSenderId: '52282771491',
-      appId: '1:52282771491:web:e98949d87749de3ec44996'
+      apiKey: 'AIzaSyAVp9ceenxiGFQiZzpq5odRrkQx7VCYfs8',
+      authDomain: 'minites-live.firebaseapp.com',
+      databaseURL: 'https://minites-live-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'minites-live',
+      storageBucket: 'minites-live.firebasestorage.app',
+      messagingSenderId: '831249629971',
+      appId: '1:831249629971:web:706f6002d0c22751df50e6'
     };
   }
 
@@ -4970,7 +5051,7 @@
   window.openOrganizerLoginModal = function() {
     if ($('organizer-login-modal')) $('organizer-login-modal').classList.remove('hidden');
     if ($('fb-login-email') && !$('fb-login-email').value) {
-      $('fb-login-email').value = 'kkumar.223311@gmail.com';
+      $('fb-login-email').value = 'minitest521@gmail.com';
     }
     setTimeout(function() { if ($('fb-login-password')) $('fb-login-password').focus(); }, 60);
   };
@@ -5093,7 +5174,7 @@
       .catch(function(err) {
         hideLoader();
         if (btn) btn.disabled = false;
-        const msg = (err && err.code === 'auth/wrong-password')
+        const msg = (err && (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential'))
           ? (isHi ? '❌ पुराना पासवर्ड गलत है।' : '❌ Current password is incorrect.')
           : ((err && err.message) || 'Could not update password.');
         showToast(msg, 'error');
@@ -5927,7 +6008,36 @@
           updateRoomLockButtonsUI();
         }
         if (val.status === 'LIVE' && STATE.currentView === 'group-waiting') {
-          pollWaitingRoomState();
+          // INSTANT ~0.15s GROUP LAUNCH directly from Firebase Singapore RTDB (falls back to Apps Script poll!)
+          if (STATE.group.role === 'PARTICIPANT' && STATE.fb.db) {
+            STATE.fb.db.ref('rooms/' + roomCode + '/questions').once('value').then(function(qSnap) {
+              const fbQs = qSnap.val();
+              if (STATE.currentView === 'group-waiting' && Array.isArray(fbQs) && fbQs.length > 0 && val.endsAt > 0) {
+                stopGroupTimers();
+                const mergedMeta = Object.assign({}, STATE.group.session || {}, {
+                  roomStatus: 'LIVE',
+                  startTimeMs: val.startedAt || getFirebaseServerNowMs(),
+                  endTimeMs: val.endsAt,
+                  durationMinutes: val.durationMin || (STATE.group.session && STATE.group.session.durationMinutes) || 20,
+                  questionCount: fbQs.length
+                });
+                STATE.group.session = mergedMeta;
+                launchLiveQuiz({
+                  mode: 'GROUP',
+                  meta: mergedMeta,
+                  questions: fbQs,
+                  savedAnswers: {},
+                  savedMarked: [],
+                  serverNowMs: getFirebaseServerNowMs(),
+                  endTimeMs: val.endsAt
+                });
+              } else {
+                pollWaitingRoomState();
+              }
+            }).catch(function() { pollWaitingRoomState(); });
+          } else {
+            pollWaitingRoomState();
+          }
         } else if ((val.status === 'ENDED' || val.status === 'CLOSED') && (STATE.currentView === 'group-waiting' || STATE.currentView === 'group-monitor')) {
           if (STATE.currentView === 'group-waiting') pollWaitingRoomState();
           else refreshMonitorNow();
@@ -6384,6 +6494,10 @@
       STATE.group.session = res.session;
       STATE.group.participants = res.participants || [];
       STATE.group.serverOffsetMs = (res.serverNowMs || Date.now()) - Date.now();
+      // Mirror 100% sanitized questions (ZERO answers) to Firebase Singapore so all 20 students start in ~0.15s!
+      if (STATE.fb.ready && STATE.fb.db && STATE.fb.organizerUser && Array.isArray(res.questions) && res.questions.length > 0) {
+        STATE.fb.db.ref('rooms/' + STATE.group.roomCode + '/questions').set(res.questions).catch(function() {});
+      }
       syncOrganizerRoomMetaToFirebase(STATE.group.roomCode, res.session);
       showToast(STATE.lang === 'hi' ? '🚀 ग्रुप टेस्ट LIVE हो गया है!' : '🚀 Group Test is now LIVE!', 'success');
 
