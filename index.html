@@ -72,6 +72,9 @@
   html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     background: var(--bg);
     color: var(--text);
     font-family: 'Inter', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -81,7 +84,7 @@
 
   .hidden { display: none !important; }
   .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 16px; }
-  .app-main { min-height: calc(100vh - 130px); padding: 22px 0 44px; }
+  .app-main { min-height: calc(100vh - 130px); padding: 22px 0 44px; width: 100%; max-width: 100%; overflow-x: clip; }
 
   /* PRO UPGRADE 1: DISTRACTION-FREE FOCUS EXAM MODE */
   body.quiz-focus-mode #main-navbar,
@@ -1299,18 +1302,38 @@
 
   /* RESPONSIVE BREAKPOINTS */
   @media (max-width: 767px) {
+    .container { padding: 0 12px; }
+    .navbar-inner { padding: 8px 10px; gap: 6px; flex-wrap: nowrap; }
+    .brand { gap: 7px; min-width: 0; }
+    .brand-logo { width: 32px; height: 32px; font-size: 16px; border-radius: 8px; flex-shrink: 0; }
+    .brand-title { font-size: 15px; white-space: nowrap; }
+    .brand-sub { display: none; }
     .nav-links { display: none !important; }
+    .nav-controls { gap: 5px; flex-shrink: 0; }
+    .pill-btn { padding: 5px 9px; font-size: 12px; gap: 4px; }
+    .pill-btn.icon-only { padding: 5px 8px; }
+    #btn-app-back span { display: none; }
+    #btn-app-back { padding: 5px 9px; font-size: 14px; }
     .mobile-only-btn { display: inline-flex !important; }
     .mobile-bottom-nav { display: grid !important; }
-    .app-main { padding: 14px 0 88px; }
-    .site-footer { padding-bottom: 78px; }
-    .toast-container { bottom: 78px; right: 12px; left: 12px; max-width: none; }
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .kpi-value { font-size: 20px; }
-    .dash-header { padding: 16px; }
-    .dash-title { font-size: 18px; }
-    .card { padding: 16px; }
-    .brand-sub { display: none; }
+    .app-main { padding: 12px 0 84px; }
+    .site-footer { padding-bottom: 76px; }
+    .toast-container { bottom: 76px; right: 10px; left: 10px; max-width: none; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi-card { padding: 12px; }
+    .kpi-value { font-size: 19px; }
+    .dash-header { padding: 14px; margin-bottom: 14px; gap: 10px; }
+    .dash-title { font-size: 17px; }
+    .dash-sub { font-size: 12.5px; }
+    .card { padding: 14px; margin-bottom: 14px; max-width: 100%; }
+    .card-title { font-size: 16px; }
+    .card-subtitle { font-size: 12.5px; }
+    .tabs-bar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 5px; }
+    .tab-btn { min-width: 0; width: 100%; padding: 8px 6px; font-size: 12.5px; line-height: 1.25; text-align: center; }
+    .grid-cards { grid-template-columns: 1fr; gap: 10px; }
+    .form-grid { grid-template-columns: 1fr; gap: 10px; }
+    #home-subject-search, #pt-test-search, #qb-search-input, #qb-filter-subject { width: 100% !important; max-width: 100% !important; }
+    .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   }
   @media (max-width: 480px) {
     #quiz-mode-badge { display: none !important; }
@@ -1772,6 +1795,35 @@
       <div id="sec-signed-out-box" class="card" style="background:var(--bg-soft);padding:16px;margin-bottom:14px;">
         <div style="margin-bottom:10px;font-weight:700;" data-i18n="sec_signin_prompt">आयोजक पैनल और ग्रुप रूम प्रबंधन के लिए अपने Firebase Email/Password से साइन-इन करें:</div>
         <button type="button" class="btn btn-primary" onclick="openOrganizerLoginModal()" data-i18n="btn_org_signin">🔐 साइन-इन करें</button>
+      </div>
+
+      <!-- IN-APP CHANGE PASSWORD (OLD PASSWORD -> NEW PASSWORD) -->
+      <div id="sec-change-pwd-card" class="card hidden" style="background:var(--bg-soft);padding:16px;margin-bottom:14px;">
+        <h4 style="margin:0 0 4px;" data-i18n="chpwd_title">🔑 पासवर्ड बदलें (Old Password → New Password)</h4>
+        <p class="card-subtitle" style="margin:0 0 12px;" data-i18n="chpwd_sub">पुराना पासवर्ड डालकर सीधे यहीं से अपना नया पासवर्ड सेट करें — तुरंत लागू हो जाएगा।</p>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="chpwd-old" data-i18n="lbl_old_pwd">पुराना पासवर्ड (Old Password)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="chpwd-old" class="form-control" type="password" autocomplete="current-password" placeholder="पुराना पासवर्ड">
+              <button type="button" class="btn btn-outline btn-sm" onclick="togglePasswordField('chpwd-old')">👁️</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="chpwd-new" data-i18n="lbl_new_pwd">नया पासवर्ड (कम से कम 6 अक्षर)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="chpwd-new" class="form-control" type="password" autocomplete="new-password" placeholder="नया पासवर्ड">
+              <button type="button" class="btn btn-outline btn-sm" onclick="togglePasswordField('chpwd-new')">👁️</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="chpwd-confirm" data-i18n="lbl_confirm_pwd">नया पासवर्ड दोबारा लिखें</label>
+            <input id="chpwd-confirm" class="form-control" type="password" autocomplete="new-password" placeholder="नया पासवर्ड कन्फर्म करें">
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <button id="btn-chpwd-save" type="button" class="btn btn-primary btn-sm" onclick="handleOrganizerChangePassword()" data-i18n="btn_save_new_pwd">🔐 नया पासवर्ड सेव करें</button>
+        </div>
       </div>
 
       <div class="card" style="background:var(--bg-soft);margin:0;padding:14px 16px;">
@@ -2765,6 +2817,12 @@
       lbl_email: 'ईमेल (Organizer Email)',
       lbl_password: 'पासवर्ड (Password)',
       btn_forgot_pwd: 'पासवर्ड भूल गए?',
+      chpwd_title: '🔑 पासवर्ड बदलें (Old Password → New Password)',
+      chpwd_sub: 'पुराना पासवर्ड डालकर सीधे यहीं से अपना नया पासवर्ड सेट करें — तुरंत लागू हो जाएगा।',
+      lbl_old_pwd: 'पुराना पासवर्ड (Old Password)',
+      lbl_new_pwd: 'नया पासवर्ड (कम से कम 6 अक्षर)',
+      lbl_confirm_pwd: 'नया पासवर्ड दोबारा लिखें',
+      btn_save_new_pwd: '🔐 नया पासवर्ड सेव करें',
       admin_upload_hint: 'JSON, Excel CSV (.csv), Markdown Table या TSV पेस्ट/अपलोड करें — सेव करने से पहले पूरा प्रीव्यू दिखेगा।',
       btn_import_file: 'CSV / JSON फ़ाइल चुनें',
       lbl_tags_opt: 'टैग्स (Tags - वैकल्पिक)',
@@ -3010,6 +3068,12 @@
       lbl_email: 'Organizer Email',
       lbl_password: 'Password',
       btn_forgot_pwd: 'Forgot Password?',
+      chpwd_title: '🔑 Change Password (Old Password → New Password)',
+      chpwd_sub: 'Verify your current password and set a new Organizer password instantly right here.',
+      lbl_old_pwd: 'Current Password',
+      lbl_new_pwd: 'New Password (min 6 chars)',
+      lbl_confirm_pwd: 'Confirm New Password',
+      btn_save_new_pwd: '🔐 Save New Password',
       admin_upload_hint: 'Paste or upload JSON, Excel CSV (.csv), Markdown Table, or TSV — preview & validate before saving.',
       btn_import_file: 'Upload CSV / JSON',
       lbl_tags_opt: 'Tags (Optional)',
@@ -3495,7 +3559,8 @@
   function updateAppBackButton() {
     const btn = $('btn-app-back');
     if (!btn) return;
-    btn.classList.toggle('hidden', STATE.currentView === 'home' || STATE.currentView === 'quiz');
+    const primaryTabs = ['home', 'practice', 'group', 'performance', 'quiz'];
+    btn.classList.toggle('hidden', primaryTabs.indexOf(STATE.currentView) !== -1);
   }
 
   function pushBrowserHistoryGuard(viewName) {
@@ -4756,6 +4821,13 @@
       STATE.fb.db = window.firebase.database();
       STATE.fb.ready = true;
 
+      // Stay signed in across browser restarts (login once, use anytime until explicit Sign Out)
+      try {
+        if (window.firebase.auth && window.firebase.auth.Auth && window.firebase.auth.Auth.Persistence) {
+          STATE.fb.auth.setPersistence(window.firebase.auth.Auth.Persistence.LOCAL).catch(function() {});
+        }
+      } catch (e) {}
+
       // Sync true Firebase server clock offset so timers NEVER rely only on device clock
       STATE.fb.db.ref('.info/serverTimeOffset').on('value', function(snap) {
         const off = Number(snap.val());
@@ -4822,6 +4894,7 @@
     if ($('btn-admin-signout')) $('btn-admin-signout').classList.toggle('hidden', !isSignedIn);
 
     if ($('sec-signed-in-box')) $('sec-signed-in-box').classList.toggle('hidden', !isSignedIn);
+    if ($('sec-change-pwd-card')) $('sec-change-pwd-card').classList.toggle('hidden', !isSignedIn);
     if ($('sec-signed-out-box')) $('sec-signed-out-box').classList.toggle('hidden', isSignedIn);
     if ($('sec-signed-in-email')) $('sec-signed-in-email').textContent = email;
 
@@ -4910,6 +4983,60 @@
       .catch(function(err) {
         hideLoader();
         showToast((err && err.message) || 'Could not send reset email.', 'error');
+      });
+  };
+
+  window.handleOrganizerChangePassword = function() {
+    const isHi = (STATE.lang === 'hi');
+    const user = STATE.fb.organizerUser;
+    if (!STATE.fb.ready || !user || !user.email) {
+      openOrganizerLoginModal();
+      return;
+    }
+    const oldPwd = ($('chpwd-old') && $('chpwd-old').value) || '';
+    const newPwd = ($('chpwd-new') && $('chpwd-new').value) || '';
+    const confPwd = ($('chpwd-confirm') && $('chpwd-confirm').value) || '';
+
+    if (!oldPwd) {
+      showToast(isHi ? 'कृपया पुराना पासवर्ड दर्ज करें।' : 'Please enter your current password.', 'warning');
+      if ($('chpwd-old')) $('chpwd-old').focus();
+      return;
+    }
+    if (newPwd.length < 6) {
+      showToast(isHi ? 'नया पासवर्ड कम से कम 6 अक्षरों का होना चाहिए।' : 'New password must be at least 6 characters.', 'warning');
+      if ($('chpwd-new')) $('chpwd-new').focus();
+      return;
+    }
+    if (newPwd !== confPwd) {
+      showToast(isHi ? 'नया पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खाते।' : 'New password and confirmation do not match.', 'error');
+      if ($('chpwd-confirm')) $('chpwd-confirm').focus();
+      return;
+    }
+
+    const btn = $('btn-chpwd-save');
+    if (btn) btn.disabled = true;
+    showLoader(isHi ? 'नया पासवर्ड सेव हो रहा है...' : 'Updating password...');
+
+    const cred = window.firebase.auth.EmailAuthProvider.credential(user.email, oldPwd);
+    user.reauthenticateWithCredential(cred)
+      .then(function() {
+        return user.updatePassword(newPwd);
+      })
+      .then(function() {
+        hideLoader();
+        if (btn) btn.disabled = false;
+        if ($('chpwd-old')) $('chpwd-old').value = '';
+        if ($('chpwd-new')) $('chpwd-new').value = '';
+        if ($('chpwd-confirm')) $('chpwd-confirm').value = '';
+        showToast(isHi ? '✅ आपका नया पासवर्ड सफलतापूर्वक सेव हो गया!' : '✅ Password updated successfully!', 'success');
+      })
+      .catch(function(err) {
+        hideLoader();
+        if (btn) btn.disabled = false;
+        const msg = (err && err.code === 'auth/wrong-password')
+          ? (isHi ? '❌ पुराना पासवर्ड गलत है।' : '❌ Current password is incorrect.')
+          : ((err && err.message) || 'Could not update password.');
+        showToast(msg, 'error');
       });
   };
 
